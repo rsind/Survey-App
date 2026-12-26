@@ -1,0 +1,2795 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <meta name="theme-color" content="#0f172a" />
+  <meta name="mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <title>WBSEDCL - Bhadrapur 33/11 KV Sub Station</title>
+
+  <!-- Leaflet Map CSS -->
+  <link rel="stylesheet" href="vendor/leaflet.css" />
+  <link rel="manifest" href="manifest.webmanifest" />
+  <link rel="icon" href="icons/icon2-192.png" />
+  <link rel="apple-touch-icon" href="icons/icon2-192.png" />
+
+  <style>
+    :root {
+      --primary: #0f172a;
+      --accent: #2563eb;
+      --success: #16a34a;
+      --danger: #dc2626;
+      --bg: #f1f5f9;
+      --card: #ffffff;
+      --border: #cbd5e1;
+      --text: #1e293b;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; font-family: system-ui, -apple-system, sans-serif; }
+    body { background: var(--bg); color: var(--text); padding-bottom: 40px; }
+
+    /* Header */
+    header {
+      background: var(--primary);
+      color: #fff;
+      text-align: center;
+      padding: 14px 10px;
+      position: sticky;
+      top: 0;
+      z-index: 100;
+      box-shadow: 0 2px 6px rgba(0,0,0,0.2);
+    }
+    header h1 { font-size: 1.35rem; letter-spacing: 1px; font-weight: 800; }
+    header p { font-size: 0.85rem; color: #cbd5e1; margin-top: 2px; font-weight: 600; }
+
+    /* Main Tabs */
+    .main-tabs {
+      display: flex;
+      background: #fff;
+      border-bottom: 2px solid var(--border);
+      position: sticky;
+      top: 64px;
+      z-index: 99;
+    }
+    .main-tab-btn {
+      flex: 1;
+      padding: 12px;
+      border: none;
+      background: #fff;
+      font-size: 0.95rem;
+      font-weight: 700;
+      color: #475569;
+      cursor: pointer;
+      border-bottom: 3px solid transparent;
+    }
+    .main-tab-btn.active {
+      color: var(--accent);
+      border-bottom: 3px solid var(--accent);
+      background: #eff6ff;
+    }
+
+    /* Container & Cards */
+    .container { max-width: 900px; margin: 12px auto; padding: 0 10px; }
+    .section { display: none; }
+    .section.active { display: block; }
+    .card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 14px;
+      margin-bottom: 14px;
+      box-shadow: 0 1px 3px rgba(0,0,0,0.06);
+    }
+    .card-title {
+      font-size: 1rem;
+      font-weight: 700;
+      margin-bottom: 10px;
+      padding-bottom: 6px;
+      border-bottom: 1px solid var(--border);
+      color: var(--primary);
+    }
+
+    /* Form Controls */
+    .form-group { margin-bottom: 12px; }
+    label { display: block; font-size: 0.82rem; font-weight: 700; margin-bottom: 4px; color: #334155; }
+    input[type="text"], select, textarea {
+      width: 100%;
+      padding: 10px;
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      font-size: 0.92rem;
+      background: #fff;
+    }
+    textarea { min-height: 70px; resize: vertical; }
+
+    /* Option / Toggle Buttons */
+    .btn-group { display: flex; gap: 8px; flex-wrap: wrap; }
+    .toggle-btn {
+      flex: 1;
+      padding: 10px;
+      border: 1.5px solid var(--border);
+      background: #f8fafc;
+      border-radius: 6px;
+      font-weight: 700;
+      font-size: 0.85rem;
+      cursor: pointer;
+      text-align: center;
+      color: #1e293b;
+    }
+    .toggle-btn.active {
+      background: var(--accent);
+      color: #fff;
+      border-color: var(--accent);
+    }
+
+    /* Action Buttons */
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      padding: 10px 14px;
+      border: none;
+      border-radius: 6px;
+      font-size: 0.88rem;
+      font-weight: 700;
+      cursor: pointer;
+      color: #fff;
+    }
+    .btn-primary { background: var(--accent); }
+    .btn-success { background: var(--success); }
+    .btn-danger { background: var(--danger); }
+    .btn-dark { background: var(--primary); }
+    .btn-outline { background: #fff; color: var(--primary); border: 1.5px solid var(--primary); }
+    .btn-sm { padding: 6px 10px; font-size: 0.78rem; }
+
+    /* GPS Status Bar */
+    .gps-box {
+      background: #f0fdf4;
+      border: 1px solid #86efac;
+      color: #166534;
+      padding: 8px 10px;
+      border-radius: 6px;
+      font-size: 0.8rem;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 10px;
+      flex-wrap: wrap;
+      gap: 6px;
+    }
+
+    /* Image Upload Grid */
+    .photo-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-top: 8px; }
+    .photo-box {
+      border: 1.5px dashed var(--border);
+      border-radius: 8px;
+      padding: 8px;
+      text-align: center;
+      background: #f8fafc;
+    }
+    .photo-box img {
+      width: 100%;
+      max-height: 180px;
+      object-fit: contain;
+      border-radius: 4px;
+      margin-top: 6px;
+      display: none;
+      border: 1px solid #94a3b8;
+    }
+    .photo-box input[type="file"] { display: none; }
+    .mini-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 5px; margin-top: 6px; }
+    .mini-grid .extra-item img { height: 70px; }
+    #editBanner { display:none; background:#fef3c7; border:1.5px solid #f59e0b; border-radius:8px; padding:8px 10px; margin-bottom:10px; font-size:0.85rem; font-weight:600; }
+    #editBanner button { margin-top:6px; }
+
+    /* Survey Drawing Studio */
+    .draw-toolbar {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      margin-bottom: 8px;
+      align-items: center;
+    }
+    .tool-btn {
+      padding: 7px 10px;
+      border: 1px solid var(--border);
+      background: #fff;
+      color: #1e293b;
+      border-radius: 6px;
+      font-size: 0.78rem;
+      font-weight: 700;
+      cursor: pointer;
+    }
+    .tool-btn.active {
+      background: var(--primary);
+      color: #fff;
+      border-color: var(--primary);
+    }
+
+    .canvas-wrapper {
+      position: relative;
+      width: 100%;
+      display: flex;
+      flex-direction: column;
+      border: 2px solid var(--primary);
+      border-radius: 8px;
+      overflow: hidden;
+      background: #ffffff;
+      touch-action: auto;
+    }
+    #appFooter { text-align: center; font-size: 0.75rem; font-weight: 700; color: #64748b; padding: 16px 10px 28px; }
+    .canvas-wrapper.fullscreen { touch-action: none;
+      position: fixed;
+      inset: 0;
+      width: 100vw;
+      height: 100vh;
+      height: 100dvh;
+      z-index: 9999;
+      border-radius: 0;
+      border: none;
+    }
+    #leafletMap {
+      position: absolute;
+      inset: 0;
+      z-index: 1;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.2s;
+    }
+    #leafletMap.visible { opacity: 0.65; }
+    #leafletMap.visible.plain { opacity: 0.9; }
+    #leafletMap.interactive { pointer-events: auto; }
+
+    #surveyCanvas {
+      position: absolute;
+      inset: 0;
+      z-index: 2;
+      width: 100%;
+      height: 100%;
+      pointer-events: none;
+    }
+    #surveyCanvas.map-mode { pointer-events: none; }
+
+    .map-bar { display: grid; grid-template-columns: repeat(4, 1fr); gap: 4px; padding: 5px; background: #f1f5f9; border-bottom: 1px solid var(--border); }
+    .map-bar .btn { padding: 4px; min-height: 40px; font-size: 0.74rem; line-height: 1.15; }
+    #mapHint { display: flex; justify-content: center; align-items: center; gap: 8px; font-size: 0.7rem; font-weight: 700; text-align: center; padding: 3px; background: #eff6ff; color: #1e3a8a; }
+    .map-area { position: relative; height: 82vh; min-height: 480px; }
+    .canvas-wrapper.fullscreen .map-area { flex: 1; height: auto; min-height: 0; }
+    #poleSheet, #settingsModal { position: fixed; inset: 0; z-index: 10000; background: rgba(15,23,42,0.55); display: flex; align-items: flex-start; justify-content: center; padding: 10px; overflow-y: auto; }
+    .sheet-box { background: #fff; border-radius: 12px; padding: 12px; width: 100%; max-width: 420px; }
+    /* Keep OK / Cancel clear of the floating Netlify badge */
+    #poleSheet, #settingsModal { padding-bottom: 96px; }
+    #poleSheet .sheet-box > .btn-group:last-child { position: sticky; bottom: 70px; background: #fff; padding: 8px 0 4px; margin-top: 6px; box-shadow: 0 -6px 8px -6px rgba(0,0,0,0.18); }
+    .sheet-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; margin-bottom: 10px; }
+    #sheetEdit .sheet-grid { grid-template-columns: 1fr 1fr; }
+    input[type="number"] { width: 100%; padding: 10px; border: 1px solid var(--border); border-radius: 6px; font-size: 1rem; }
+    label.check { display: flex; gap: 8px; align-items: center; font-size: 0.85rem; }
+    label.check input { width: 20px; height: 20px; }
+    .cons-row { border: 1px solid var(--border); border-radius: 8px; padding: 6px; margin-bottom: 6px; display: grid; gap: 4px; }
+    .cons-row input { padding: 8px; }
+    #spanWarn { color: var(--danger); font-size: 0.78rem; font-weight: 700; margin-top: 3px; }
+
+    /* Compass Overlay */
+    .compass-badge {
+      position: absolute;
+      top: 46px;
+      right: 8px;
+      z-index: 10;
+      background: rgba(255,255,255,0.92);
+      border: 2px solid #000;
+      border-radius: 8px;
+      padding: 6px 10px;
+      text-align: center;
+      font-size: 0.75rem;
+      font-weight: 800;
+      pointer-events: none;
+    }
+    .fs-exit-btn {
+      display: none;
+      position: absolute;
+      top: 10px;
+      left: 10px;
+      z-index: 20;
+    }
+    .canvas-wrapper.fullscreen .fs-exit-btn { display: inline-flex; }
+
+    /* Saved Records List */
+    .saved-item {
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 10px;
+      margin-bottom: 8px;
+      background: #f8fafc;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+    .saved-meta { font-size: 0.82rem; }
+    .saved-meta strong { color: var(--primary); font-size: 0.9rem; }
+
+    .hidden { display: none !important; }
+    .sum-live { font-size: 0.82rem; font-weight: 700; background: #f1f5f9; border: 1px solid var(--border); border-radius: 6px; padding: 8px; line-height: 1.5; }
+
+    header { padding-left: 62px; padding-right: 62px; }
+    #profileBtn { position: absolute; right: 10px; top: 50%; transform: translateY(-50%); width: 46px; height: 46px; border-radius: 50%; border: 2px solid #fff; padding: 0; background: #334155; cursor: pointer; }
+    #profileBtn img { width: 100%; height: 100%; border-radius: 50%; object-fit: cover; display: block; }
+    #profileBtn .gear { position: absolute; right: -5px; bottom: -5px; width: 20px; height: 20px; border-radius: 50%; background: var(--accent); color: #fff; font-size: 13px; line-height: 18px; text-align: center; border: 1.5px solid #fff; }
+    .extra-box { border: 1.5px dashed var(--border); border-radius: 8px; padding: 8px; background: #f8fafc; margin-bottom: 10px; text-align: center; }
+    .extra-box input[type="file"] { display: none; }
+    .extra-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; margin-top: 8px; }
+    .extra-item { position: relative; }
+    .extra-item img { width: 100%; height: 90px; object-fit: cover; border-radius: 4px; border: 1px solid #94a3b8; display: block; }
+    .extra-item button { position: absolute; top: 2px; right: 2px; width: 24px; height: 24px; border: none; border-radius: 50%; background: var(--danger); color: #fff; font-weight: 800; cursor: pointer; }
+    .profile-row { display: flex; gap: 12px; align-items: center; margin-bottom: 12px; }
+    .profile-row img { width: 84px; height: 84px; border-radius: 50%; object-fit: cover; border: 2px solid var(--border); }
+    .profile-row .btn-group { flex-direction: column; }
+    .opt-box { border: 1px solid var(--border); border-radius: 8px; padding: 8px; margin-bottom: 8px; }
+    .opt-box summary { font-weight: 700; font-size: 0.9rem; cursor: pointer; }
+    .opt-row { display: flex; gap: 6px; margin: 6px 0; }
+    .opt-row .btn { padding: 4px 10px; }
+    .note { font-size: 0.76rem; color: #475569; margin: 6px 0 10px; }
+
+    /* A4 B&W Print Area */
+    #printArea { display: none; }
+
+    @media print {
+      @page { size: A4 portrait; margin: 10mm; }
+      body > *:not(#printArea) { display: none !important; }
+      body { padding: 0; background: #fff; }
+      #printArea {
+        display: block !important;
+        width: 100%;
+        padding-right: 1mm;
+        color: #000 !important;
+        background: #fff !important;
+      }
+      .print-header {
+        text-align: center;
+        border-bottom: 2px solid #000;
+        padding-bottom: 6px;
+        margin-bottom: 10px;
+      }
+      .print-header h2 { font-size: 18px; margin: 0; }
+      .print-header p { font-size: 13px; margin: 2px 0 0; font-weight: bold; }
+      .print-table {
+        width: 100%;
+        border-collapse: collapse;
+        margin-bottom: 12px;
+        font-size: 12px;
+      }
+      .print-table th, .print-table td {
+        border: 1px solid #000;
+        padding: 6px 8px;
+        text-align: left;
+      }
+      .print-table th { width: 32%; background: #f0f0f0 !important; -webkit-print-color-adjust: exact; }
+      .print-images {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 10px;
+        margin-top: 10px;
+        page-break-inside: auto;
+      }
+      .print-img-card {
+        border: 1px solid #000;
+        padding: 4px;
+        text-align: center;
+      }
+      .print-img-card img { width: 100%; max-height: 220px; object-fit: contain; }
+      .print-img-card { break-inside: avoid; }
+      .print-images.extra { page-break-inside: auto; }
+      .print-drawing {
+        margin-top: 12px;
+        border: 1.5px solid #000;
+        padding: 6px;
+        text-align: center;
+        page-break-inside: avoid;
+      }
+      .print-drawing img { width: 100%; max-height: 360px; object-fit: contain; }
+      .print-drawing.full img { max-height: 225mm; }
+      .print-sum { width: 100%; border-collapse: collapse; margin-top: 8px; font-size: 12px; page-break-inside: avoid; }
+      .print-sum th, .print-sum td { border: 1px solid #000; padding: 3px 8px; text-align: center; }
+      .print-sum th { background: #f0f0f0 !important; -webkit-print-color-adjust: exact; }
+      .print-sum th:first-child, .print-sum td:first-child { text-align: left; }
+      .print-sum.cons { page-break-inside: auto; }
+      .print-sum.cons tr { page-break-inside: avoid; }
+      .tile-page { page-break-after: always; break-after: page; }
+      .print-note { border: 1px solid #000; padding: 6px 8px; margin-top: 8px; font-size: 12px; page-break-inside: avoid; }
+      .print-footer {
+        margin-top: 14px;
+        border-top: 1px solid #000;
+        padding-top: 6px;
+        text-align: right;
+        font-size: 11px;
+        font-weight: bold;
+      }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- ================= HEADER ================= -->
+  <header>
+    <button type="button" id="profileBtn" onclick="openSettings()" aria-label="Settings"><img id="profileImgHdr" src="icons/profile.jpg" alt="" /><span class="gear">&#9881;</span></button>
+    <h1>WBSEDCL</h1>
+    <p>Bhadrapur Sub-Station Rampurhat Division</p>
+  </header>
+
+  <!-- ================= MAIN 2 SECTIONS NAVIGATION ================= -->
+  <div class="main-tabs">
+    <button type="button" class="main-tab-btn active" id="tabMaintBtn" onclick="switchMainTab('maintenanceSection', this)">1. MAINTENANCE</button>
+    <button type="button" class="main-tab-btn" id="tabSurveyBtn" onclick="switchMainTab('surveySection', this)">2. SURVEY </button>
+  </div>
+
+  <div class="container">
+
+    <!-- ========================================================================= -->
+    <!-- SECTION 1: MAINTENANCE                                      -->
+    <!-- ========================================================================= -->
+    <div id="maintenanceSection" class="section active">
+
+      <div class="card">
+        <div class="card-title">Feeder & Location Details</div>
+
+        <div class="form-group">
+          <label for="feederName">Feeder Name</label>
+          <select id="feederName">
+            <option value="">-- Select Feeder --</option>
+            <option value="AKALIPUR">AKALIPUR</option>
+            <option value="HAMIDPUR">HAMIDPUR</option>
+            <option value="KRISHNAPUR">KRISHNAPUR</option>
+            <option value="LOHAPUR">LOHAPUR</option>
+            <option value="KATAGORIA">KATAGORIA</option>
+            <option value="BHABANIPUR">BHABANIPUR</option>
+            <option value="KAITHA">KAITHA</option>
+            <option value="NAKPUR">NAKPUR</option>
+            <option value="NIDHIA">NIDHIA</option>
+            <option value="BHAGALDIGHI">BHAGALDIGHI</option>
+          </select>
+        </div>
+
+        <div class="form-group">
+          <label for="locationName">Location Village / Field Name</label>
+          <input type="text" id="locationName" placeholder="Enter Village or Field Name" />
+        </div>
+      </div>
+
+      <!-- ===== MAINTENANCE SUB-FORM ===== -->
+      <div id="maintSubForm" class="card">
+        <div class="card-title">Maintenance Details</div>
+
+        <div class="form-group">
+          <label for="maintCategory">Choose Category Type</label>
+          <select id="maintCategory" onchange="updateMaintCategoryUI()">
+            <option value="BREAKDOWN">BREAKDOWN</option>
+            <option value="POLE BROKEN">POLE BROKEN REPORT</option>
+            <option value="POLE STRAIGHTENING">POLE STRAIGHTENING</option>
+            <option value="WIRE RESAGGING UNDER MAN HEIGHT">WIRE RESAGGING UNDER MAN HEIGHT</option>
+            <option value="TREE TRIMMING">EMARGENCY TREE TRIMMING SHUTDOWN</option>
+            <option value="EXISTING 11KV LINE MIDDLE SPAN POLE">EXISTING 11KV LINE MIDDLE SPAN POLE </option>
+            <option value="EXISTING 33KV LINE MIDDLE SPAN POLE">EXISTING 33KV LINE MIDDLE SPAN POLE</option>
+            <option value="OTHERS">OTHERS</option>
+          </select>
+        </div>
+
+        <!-- 1. BREAKDOWN FIELDS -->
+        <div id="catBreakdown">
+          <div class="form-group">
+            <label class="check"><input type="checkbox" id="bdPrevChk" /> Previous B/D</label>
+          </div>
+
+          <div class="form-group">
+            <label for="bdFaultType">Breakdown Fault Type</label>
+            <select id="bdFaultType">
+              <option value="Pin insulator failure">Pin insulator failure</option>
+              <option value="Disc insulator failure">Disc insulator failure</option>
+              <option value="Post insulator failure">Post insulator failure</option>
+              <option value="Conductor snap">Conductor snap</option>
+              <option value="L.A">L.A</option>
+              <option value="Pole broken">Pole broken</option>
+              <option value="Bird fault">Bird fault</option>
+              <option value="Tree fall on conductor">Tree / Bamboo fall on conductor</option>
+              <option value="Other"> Other (Specify below)</option>
+            </select>
+          </div>
+
+          <div class="form-group">
+            <label for="bdFaultNote">Fault Type Additional Details</label>
+            <input type="text" id="bdFaultNote" placeholder="Extra fault details likhein..." />
+          </div>
+        </div>
+
+        <!-- 2. POLE BROKEN FIELDS -->
+        <div id="catPoleBroken" class="hidden">
+          <div class="form-group">
+            <label for="poleType">Type of Pole</label>
+            <input type="text" id="poleType" placeholder="e.g., PCC 8m, PCC 9m, Rail Pole..." />
+          </div>
+          <div class="form-group">
+            <label for="poleReason">Reason of Pole Broken</label>
+            <input type="text" id="poleReason" placeholder="e.g., Storm, Vehicle Hit, Rusted..." />
+          </div>
+          <div class="form-group">
+            <label for="poleDesc">Description</label>
+            <textarea id="poleDesc" placeholder="Pole broken details likhein..."></textarea>
+          </div>
+        </div>
+
+        <!-- 3. OTHERS / STRAIGHTENING / RESAGGING / TREE TRIMMING -->
+        <div id="catGeneral" class="hidden">
+          <div class="form-group hidden" id="othersTitleWrap">
+            <label for="othersTitle">Other Category Name</label>
+            <input type="text" id="othersTitle" placeholder="Work ka naam likhein..." />
+          </div>
+          <div class="form-group">
+            <label for="generalDesc">Work Details / Description</label>
+            <textarea id="generalDesc" placeholder="Details likhein..."></textarea>
+          </div>
+        </div>
+      </div>
+
+      <!-- ===== GPS PHOTOS & RECTIFIED SECTION ===== -->
+      <div class="card">
+        <div class="card-title">GPS & Images Section</div>
+
+        <div id="editBanner"><span id="editBannerText"></span><br><button type="button" class="btn btn-outline btn-sm" onclick="cancelMaintEdit()">Edit band karein (naya form)</button></div>
+
+        <div class="gps-box">
+          <span id="gpsStatusText">GPS: Fetching Phone Location...</span>
+          <button type="button" class="btn btn-success btn-sm" onclick="fetchPhoneGPS()">Refresh GPS</button>
+        </div>
+
+        <div class="extra-box">
+          <label>Images [choose mult Img]<span id="extraCount"></span></label>
+          <div class="btn-group" style="justify-content:center;">
+            <button type="button" class="btn btn-dark btn-sm" onclick="document.getElementById('extraCamera').click()">Open Camera</button>
+            <button type="button" class="btn btn-dark btn-sm" onclick="document.getElementById('extraGallery').click()">Choose Upload</button>
+          </div>
+          <input type="file" id="extraCamera" accept="image/*" capture="environment" onchange="handleExtraPhotos(event)" />
+          <input type="file" id="extraGallery" accept="image/*" multiple onchange="handleExtraPhotos(event, false)" />
+          <div id="extraGrid" class="extra-grid"></div>
+        </div>
+
+        <div class="photo-grid">
+          <div class="photo-box">
+            <label>Before Images<span id="beforeCount"></span></label>
+            <button type="button" class="btn btn-dark btn-sm" onclick="document.getElementById('beforePhotoInput').click()">Open Camera</button>
+            <button type="button" class="btn btn-outline btn-sm" onclick="document.getElementById('beforeGalleryInput').click()">Upload (multi)</button>
+            <input type="file" id="beforePhotoInput" accept="image/*" capture="environment" onchange="handlePhotoUpload(event, 'before')" />
+            <input type="file" id="beforeGalleryInput" accept="image/*" multiple onchange="handlePhotoUpload(event, 'before', false)" />
+            <div id="beforeGrid" class="mini-grid"></div>
+          </div>
+
+          <div class="photo-box">
+            <label>After / Rectified Images<span id="afterCount"></span></label>
+            <button type="button" class="btn btn-dark btn-sm" onclick="document.getElementById('afterPhotoInput').click()">Open Camera</button>
+            <button type="button" class="btn btn-outline btn-sm" onclick="document.getElementById('afterGalleryInput').click()">Upload (multi)</button>
+            <input type="file" id="afterPhotoInput" accept="image/*" capture="environment" onchange="handlePhotoUpload(event, 'after')" />
+            <input type="file" id="afterGalleryInput" accept="image/*" multiple onchange="handlePhotoUpload(event, 'after', false)" />
+            <div id="afterGrid" class="mini-grid"></div>
+          </div>
+        </div>
+
+        <div class="form-group" style="margin-top: 12px;">
+          <label for="rectifiedText">Rectified Details</label>
+          <textarea id="rectifiedText" placeholder="Kya kaam / replacement kiya gaya likhein..."></textarea>
+        </div>
+
+        <!-- Attach Survey Drawing Option -->
+        <div id="attachDrawingBox" style="margin-top: 10px; padding-top: 10px; border-top: 1px dashed var(--border);">
+          <label>Survey Drawing Map Attachment</label>
+          <div class="btn-group">
+            <button type="button" class="btn btn-outline btn-sm" onclick="openSurveyToAttach()">Click here to Attach Now...</button>
+            <button type="button" class="btn btn-danger btn-sm hidden" id="removeDrawBtn" onclick="clearAttachedDrawing()">Remove Drawing</button>
+          </div>
+          <img id="attachedDrawingPreview" alt="Attached Drawing" style="width:100%; max-height:180px; object-fit:contain; margin-top:8px; border:1px solid #000; display:none;" />
+        </div>
+      </div>
+
+      <!-- ===== ACTION BUTTONS ===== -->
+      <div class="card">
+        <div class="btn-group">
+          <button type="button" class="btn btn-primary" onclick="saveMaintenanceRecord()">Save</button>
+          <button type="button" class="btn btn-dark" onclick="printA4Report()">Print</button>
+          <button type="button" class="btn btn-success" onclick="shareWhatsApp()">Share</button>
+          <button type="button" class="btn btn-danger" onclick="resetMaintForm()">Reset</button>
+        </div>
+      </div>
+
+      <!-- ===== SAVED RECORDS BELOW MAINTENANCE ===== -->
+      <div class="card">
+        <div class="card-title">Saved Records</div>
+        <div id="savedMaintList">
+          <p style="font-size:0.85rem; color:#64748b;">No Records here.</p>
+        </div>
+      </div>
+
+    </div>
+
+    <!-- ========================================================================= -->
+    <!-- SECTION 2: SURVEY DRAW (11KV / 33KV LINE)                                 -->
+    <!-- ========================================================================= -->
+    <div id="surveySection" class="section">
+
+      <div class="card">
+        <div class="card-title">Survey Details</div>
+        <div style="display:grid; grid-template-columns: 1fr 1fr; gap:8px;">
+          <div class="form-group">
+            <label>Feeder/New Name </label>
+            <input type="text" id="surveyFeeder" list="feederSuggestions" placeholder="Select or Type New Feeder" oninput="redrawCanvas()" />
+            <datalist id="feederSuggestions">
+            </datalist>
+          </div>
+          <div class="form-group">
+            <label>Line Type</label>
+            <select id="surveyLineType" onchange="onLineTypeChange()">
+              <option value="11 KV">11 KV Line</option>
+              <option value="33 KV">33 KV Line</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="form-group">
+          <label>Survey Mode</label>
+          <select id="surveyMode" onchange="redrawCanvas()">
+            <option value="Existing Line">1. Existing 11 KV Line</option>
+            <option value="Middle Span Pole">2. Existing 11 KV Middle Span Pole Need</option>
+            <option value="New Line">3. New Line Survey 11 KV</option>
+          </select>
+        </div>
+      </div>
+
+      <!-- MAP SURVEY -->
+      <div class="card" style="padding:8px;">
+        <div class="canvas-wrapper" id="canvasWrapper">
+          <div class="map-bar">
+            <button type="button" class="btn btn-success" onclick="goToMyLocation()">My Location</button>
+            <button type="button" class="btn btn-outline" id="mapTypeBtn" onclick="toggleMapType()">Hybrid Map</button>
+            <button type="button" class="btn btn-outline" onclick="startNewLine()">New Line</button>
+            <button type="button" class="btn btn-outline" onclick="undoCanvas()">Undo</button>
+            <button type="button" class="btn btn-outline" id="zoomBtn" onclick="toggleDrawZoom()">Zoom Drawing</button>
+            <button type="button" class="btn btn-outline" onclick="enableMobileCompass()">Compass</button>
+            <button type="button" class="btn btn-dark" id="fullBtn" onclick="toggleFullscreen()">Full Screen</button>
+          </div>
+          <div style="display:flex; flex-wrap:wrap; gap:4px; align-items:center; padding:6px 4px 4px; font-size:0.72rem; font-weight:700;">
+            <span>Line No:</span>
+            <span id="grpBtns" style="display:contents;"></span>
+          </div>
+          <div id="mapHint" style="display:none;"><span id="hintText"></span><button type="button" id="stayDone" class="btn btn-primary btn-sm hidden" onclick="endStay()">Stay Done</button></div>
+          <div class="map-area">
+            <div id="leafletMap" class="visible plain interactive"></div>
+            <canvas id="surveyCanvas"></canvas>
+            <div class="compass-badge" id="compassBadge">
+              N (Uttar)<br><span id="compassDeg">0°</span>
+            </div>
+          </div>
+        </div>
+        <div class="btn-group" style="margin-top:8px;">
+          <button type="button" class="btn btn-primary btn-sm" onclick="saveSurveyOnly()">Save</button>
+          <button type="button" class="btn btn-dark btn-sm" onclick="printSurveyOnly()">Print</button>
+          <button type="button" class="btn btn-success btn-sm" onclick="attachDrawingToMaint()">Attach</button>
+          <button type="button" class="btn btn-danger btn-sm" onclick="clearCanvas()">Clear Drawing</button>
+        </div>
+        <div style="display:flex; flex-wrap:wrap; gap:4px; align-items:center; padding:8px 2px 2px; font-size:0.72rem; font-weight:700;">
+          <span>A4 page par pole:</span>
+          <span id="spanBtns" style="display:contents;"></span>
+          <label class="check" style="margin-left:auto; font-size:0.72rem;"><input type="checkbox" id="printMap" checked> Print mein map</label>
+        </div>
+        <div id="editTag" class="note" style="display:none; margin-top:6px;"></div>
+      </div>
+
+      <div class="card">
+        <div class="card-title">Drawing Summary Details</div>
+        <div id="sumLive" class="sum-live">No Drawing available.</div>
+        <div class="form-group" style="margin-top:10px;">
+          <label for="sumText">Remarks</label>
+          <textarea id="sumText" placeholder="e.g., line ka naam, remark, kaam ki jankari..."></textarea>
+        </div>
+        <label class="check"><input type="checkbox" id="sumExisting" checked onchange="saveSumPrefs()" /> Existing / Middle Span drawing summary print</label>
+        <label class="check" style="margin-top:8px;"><input type="checkbox" id="sumNew" checked onchange="saveSumPrefs()" /> New Line drawing summary print</label>
+      </div>
+
+      <!-- SAVED DRAWINGS LIST -->
+      <div class="card">
+        <div class="card-title">Saved</div>
+        <div id="savedSurveyList">
+          <p style="font-size:0.85rem; color:#64748b;">No Records Found......</p>
+        </div>
+      </div>
+
+    </div>
+  </div>
+
+  <!-- ================= SETTINGS ================= -->
+  <div id="settingsModal" class="hidden">
+    <div class="sheet-box">
+      <div class="card-title">Settings</div>
+      <div class="profile-row">
+        <img id="setPhotoImg" src="icons/profile.jpg" alt="Profile" />
+        <div>
+          <div id="setNameShow" style="font-weight:800; font-size:1.05rem;"></div>
+          <div id="setDesigShow" style="font-size:0.88rem; color:#475569;"></div>
+          <div style="font-size:0.74rem; color:#64748b; margin-top:4px;">Bhadrapur ss</div>
+        </div>
+      </div>
+      <div class="card-title">Changed Options </div>
+      <div id="setLists"></div>
+      <p class="note">My Personal use only</p>
+      <div class="btn-group">
+        <button type="button" class="btn btn-outline" onclick="closeSettings()">Cancel</button>
+        <button type="button" class="btn btn-outline" onclick="resetSettingsForm()">Default</button>
+        <button type="button" class="btn btn-primary" style="flex:1;" onclick="saveSettings()">Save</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ================= POLE FORM (tap and hold on map) ================= -->
+  <div id="poleSheet" class="hidden">
+    <div class="sheet-box">
+      <div class="card-title" id="sheetTitle">New Pole</div>
+      <div class="sheet-grid" id="sheetTypes"></div>
+      <div id="sheetPoleOnly">
+        <div class="btn-group form-group">
+          <button type="button" class="toggle-btn" id="ageOld" onclick="pickAge(false)">Old line(Exist)</button>
+          <button type="button" class="toggle-btn" id="ageNew" onclick="pickAge(true)">New line </button>
+        </div>
+        <div class="form-group" id="sheetSpanWrap">
+          <label for="sheetSpan" id="sheetSpanLabel">আগের পোল থেকে দূরত্ব (meter)</label>
+          <input type="number" id="sheetSpan" inputmode="numeric" min="0" oninput="checkSpan()" />
+          <div id="spanWarn" class="hidden">পোলের দূরত্ব 100 (meter) বেশি হচ্ছে  </div>
+          <div id="wireWrap" class="hidden" style="margin-top:8px;">
+            <label>Is span mein</label>
+            <div class="btn-group">
+              <button type="button" class="toggle-btn" id="wireW" onclick="pickWire('Wire')">Wire</button>
+              <button type="button" class="toggle-btn" id="wireC" onclick="pickWire('Cable')">Cable</button>
+            </div>
+            <input type="text" id="sheetWireDetail" list="ltSizeList" placeholder="Type / size (e.g., ABC 3x50+1x35)" style="margin-top:6px;" />
+            <datalist id="ltSizeList"></datalist>
+          </div>
+          <div id="specialWrap" style="margin-top:10px;">
+            <label class="check"><input type="checkbox" id="sheetSpecial" /> Is line ko alag dikhayein (jaise 2 feeder jodne ya baantne wali line)</label>
+            <input type="text" id="sheetSpecialTag" placeholder="Line ka naam (e.g., Tie Line F1-F2)" style="margin-top:6px;" />
+          </div>
+          <div style="margin-top:8px;">
+            <label for="sheetGrp">Line No (colour)</label>
+            <select id="sheetGrp"><option value="0">1 - Kala</option><option value="1">2 - Laal</option><option value="2">3 - Neela</option><option value="3">4 - Hara</option><option value="4">5 - Narangi</option></select>
+          </div>
+        </div>
+        <div id="ltFields" class="hidden">
+          <div class="form-group"><label for="sheetNo" id="sheetNoLabel">Pole No</label><input type="text" id="sheetNo" placeholder="e.g., 12" /></div>
+          <div class="form-group hidden" id="kvaWrap"><label for="sheetKva">DTR Capacity (kVA)</label><input type="text" id="sheetKva" placeholder="e.g., 63" /></div>
+          <div class="form-group">
+            <label>Consumers (এই পোল থেকে connection)</label>
+            <div id="consList"></div>
+            <button type="button" class="btn btn-outline btn-sm" onclick="addConsRow()">+ Consumer</button>
+          </div>
+        </div>
+        <div class="form-group">
+          <label class="check"><input type="checkbox" id="sheetShowLL" />inset Pole location Lat/Long</label>
+          <div style="display:flex; gap:6px;">
+            <input type="text" id="sheetLL" placeholder="24.288288, 87.946541" />
+            <button type="button" class="btn btn-success btn-sm" onclick="useGPSForPole()">My GPS</button>
+          </div>
+        </div>
+      </div>
+      <div class="form-group">
+        <label for="sheetNote">Remarks</label>
+        <input type="text" id="sheetNote" placeholder="e.g., 9m PCC, stay wire, landmark" />
+      </div>
+      <div id="sheetEdit" class="hidden">
+        <div class="form-group">
+          <label for="sheetAngle">Pole rotetion.... (0 - 360°)</label>
+          <input type="range" id="sheetAngle" min="0" max="360" style="width:100%;" />
+        </div>
+        <div class="form-group" id="stayList"></div>
+        <div class="sheet-grid">
+          <button type="button" class="toggle-btn" onclick="sheetMove()">pole Rearrange</button>
+          <button type="button" class="toggle-btn" onclick="sheetDelete()" style="color:#dc2626;">pole remove</button>
+          <span id="sheetPoleEdit" style="display:contents;">
+            <button type="button" class="toggle-btn" onclick="sheetFrom()">star new line</button>
+            <button type="button" class="toggle-btn" id="startBtn" onclick="sheetStart()" style="grid-column:1/-1;">Drawing (START)</button>
+            <button type="button" class="toggle-btn" onclick="sheetStay()">Stay inset (<span id="stayCount">0</span>)</button>
+            <button type="button" class="toggle-btn" onclick="sheetCont()">More line arrow (<span id="contCount">0</span>)</button>
+          </span>
+          <button type="button" class="toggle-btn" id="joinBtn" onclick="sheetJoin()">line jointing</button>
+        </div>
+      </div>
+      <div class="btn-group">
+        <button type="button" class="btn btn-outline" style="flex:1;" onclick="closeSheet()">Cancel</button>
+        <button type="button" class="btn btn-primary" style="flex:2;" onclick="sheetOK()">OK</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ================= HIDDEN A4 B&W PRINT TEMPLATE ================= -->
+  <footer id="appFooter">WBSEDCL Bhadrapur 33/11 KV Sub-Station</footer>
+  <div id="printArea"></div>
+
+  <!-- Leaflet JS -->
+  <script src="vendor/leaflet.js"></script>
+
+  <script>
+    /* =========================================================================
+       SAFE STORAGE HELPERS (Android WebView / Private Mode crash fix)
+    ========================================================================= */
+    let dbPromise;
+    function openDB() {
+      return dbPromise || (dbPromise = new Promise((resolve, reject) => {
+        const req = indexedDB.open('wbsedcl_app', 1);
+        req.onupgradeneeded = () => req.result.createObjectStore('kv');
+        req.onsuccess = () => resolve(req.result);
+        req.onerror = () => { dbPromise = null; reject(req.error); };
+      }));
+    }
+    async function safeGetStorage(key) {
+      try {
+        const db = await openDB();
+        return await new Promise((resolve, reject) => {
+          const req = db.transaction('kv').objectStore('kv').get(key);
+          req.onsuccess = () => resolve(req.result || []);
+          req.onerror = () => reject(req.error);
+        });
+      } catch (e) { return []; }
+    }
+    // Add / delete in one transaction, so a failed read can never overwrite saved records
+    async function updateStorage(key, change) {
+      try {
+        const db = await openDB();
+        await new Promise((resolve, reject) => {
+          const tx = db.transaction('kv', 'readwrite');
+          const store = tx.objectStore('kv');
+          const req = store.get(key);
+          req.onsuccess = () => { const list = req.result || []; change(list); store.put(list, key); };
+          tx.oncomplete = resolve;
+          tx.onerror = tx.onabort = () => reject(tx.error);
+        });
+        return true;
+      } catch (e) { alert("Save nahi hua. Storage full ya blocked hai."); return false; }
+    }
+    function esc(v) {
+      return String(v ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+    }
+
+    /* =========================================================================
+       GLOBAL STATE & CONFIG
+    ========================================================================= */
+    let FOOTER_SIGNATURE = "Rafiqul Shaikh [Bhadrapur SS]";
+
+    const currentMaintMode = "MAINTENANCE";
+    let currentGPS = { lat: null, lon: null };
+    let beforeImgs = [];
+    let afterImgs = [];
+    let currentMaintId = null;
+    let attachedDrawingBase64 = "";
+    let attachedSummary = null;
+
+    /* =========================================================================
+       NAVIGATION & UI TOGGLES
+    ========================================================================= */
+    function switchMainTab(sectionId, btn) {
+      document.querySelectorAll('.section').forEach(s => s.classList.remove('active'));
+      document.querySelectorAll('.main-tab-btn').forEach(b => b.classList.remove('active'));
+      document.getElementById(sectionId).classList.add('active');
+      if (btn) btn.classList.add('active');
+      if (sectionId === 'surveySection') {
+        setTimeout(() => {
+          resizeCanvas();
+          if (leafletMap) { try { leafletMap.invalidateSize(); } catch(e) {} }
+        }, 150);
+      }
+    }
+
+    function updateMaintCategoryUI() {
+      const cat = document.getElementById('maintCategory').value;
+      const special = cat === 'BREAKDOWN' || cat === 'POLE BROKEN';
+      document.getElementById('catBreakdown').classList.toggle('hidden', cat !== 'BREAKDOWN');
+      document.getElementById('catPoleBroken').classList.toggle('hidden', cat !== 'POLE BROKEN');
+      document.getElementById('catGeneral').classList.toggle('hidden', special);
+      document.getElementById('othersTitleWrap').classList.toggle('hidden', cat !== 'OTHERS');
+    }
+
+    /* =========================================================================
+       PHONE GPS LOCATION & PHOTO STAMPING
+    ========================================================================= */
+    // Live GPS: keeps reading while the app is open and keeps the most accurate recent fix
+    let gpsWatchId = null, gpsFix = null, gpsRecentre = true, gpsDot = null, gpsRing = null;
+
+    function fetchPhoneGPS(keep = false) {
+      const statusEl = document.getElementById('gpsStatusText');
+      if (!navigator.geolocation) {
+        statusEl.textContent = "GPS: Browser support nahi karta.";
+        return;
+      }
+      if (gpsWatchId !== null) navigator.geolocation.clearWatch(gpsWatchId);
+      if (!keep) {
+        gpsFix = null;
+        gpsRecentre = true;
+        currentGPS = { lat: null, lon: null, acc: null };
+        statusEl.textContent = "GPS: Location fetch ho raha hai...";
+      }
+      gpsWatchId = navigator.geolocation.watchPosition(onGPS, (err) => {
+        if (!gpsFix) statusEl.textContent = "GPS Error: Phone Location ON karein (" + err.message + ")";
+      }, { enableHighAccuracy: true, timeout: 30000, maximumAge: 0 });
+    }
+
+    function metresBetween(a, b) {
+      const k = 111320;
+      return Math.hypot((a.latitude - b.latitude) * k, (a.longitude - b.longitude) * k * Math.cos(a.latitude * Math.PI / 180));
+    }
+
+    function onGPS(pos) {
+      const c = pos.coords;
+      // Skip a much weaker reading unless the old one is stale or the phone has really moved
+      if (gpsFix && c.accuracy > gpsFix.coords.accuracy * 1.5
+          && pos.timestamp - gpsFix.timestamp < 30000
+          && metresBetween(c, gpsFix.coords) <= c.accuracy + gpsFix.coords.accuracy) return;
+      gpsFix = pos;
+      const acc = Math.round(c.accuracy);
+      currentGPS = { lat: c.latitude.toFixed(6), lon: c.longitude.toFixed(6), acc: acc };
+
+      const statusEl = document.getElementById('gpsStatusText');
+      const weak = acc > 30;
+      statusEl.textContent = `${weak ? 'GPS weak, rukiye' : 'GPS Active'}: Lat ${currentGPS.lat}, Lon ${currentGPS.lon} (±${acc} m)`;
+      const box = statusEl.parentElement;
+      box.style.background = weak ? '#fef9c3' : '';
+      box.style.borderColor = weak ? '#facc15' : '';
+      box.style.color = weak ? '#854d0e' : '';
+      showGPSOnMap();
+    }
+
+    function showGPSOnMap() {
+      if (!leafletMap || !gpsFix) return;
+      const c = gpsFix.coords, at = [c.latitude, c.longitude];
+      try {
+        if (!gpsDot) {
+          gpsRing = L.circle(at, { radius: c.accuracy, weight: 1, fillOpacity: 0.12 }).addTo(leafletMap);
+          gpsDot = L.circleMarker(at, { radius: 7, color: '#fff', weight: 2, fillColor: '#2563eb', fillOpacity: 1 }).addTo(leafletMap);
+        } else {
+          gpsDot.setLatLng(at);
+          gpsRing.setLatLng(at).setRadius(c.accuracy);
+        }
+        // Do not shift the map under an existing drawing
+        if (gpsRecentre && !items.length) {
+          leafletMap.setView(at, 18);
+          if (c.accuracy <= 30) gpsRecentre = false;
+        }
+      } catch (e) {}
+    }
+
+    document.addEventListener('visibilitychange', () => { if (!document.hidden) fetchPhoneGPS(true); });
+
+    let extraImages = [];
+
+    function loadImage(file) {
+      return new Promise((resolve, reject) => {
+        const url = URL.createObjectURL(file), img = new Image();
+        img.onload = () => { URL.revokeObjectURL(url); resolve(img); };
+        img.onerror = () => { URL.revokeObjectURL(url); reject(new Error('image')); };
+        img.src = url;
+      });
+    }
+
+    // Last known GPS, or a quick fresh reading if the app has none yet
+    async function gpsForStamp() {
+      if (currentGPS.lat) return currentGPS;
+      try {
+        const pos = await new Promise((ok, no) => navigator.geolocation.getCurrentPosition(ok, no, { enableHighAccuracy: true, timeout: 6000, maximumAge: 60000 }));
+        currentGPS = { lat: pos.coords.latitude.toFixed(6), lon: pos.coords.longitude.toFixed(6), acc: Math.round(pos.coords.accuracy) };
+      } catch (e) {}
+      return currentGPS;
+    }
+
+    async function stampPhoto(file, label, captured = true) {
+      const img = await loadImage(file);
+      const gps = captured ? await gpsForStamp() : {};
+      const c = document.createElement('canvas');
+      const scale = Math.min(1, 1280 / img.width);
+      c.width = Math.round(img.width * scale);
+      c.height = Math.round(img.height * scale);
+      const g = c.getContext('2d');
+      g.drawImage(img, 0, 0, c.width, c.height);
+
+      const fs = Math.max(16, Math.round(c.width / 30));      // text grows with the picture
+      const gpsStr = gps.lat ? `LAT: ${gps.lat}  |  LON: ${gps.lon}${gps.acc != null ? `  (±${gps.acc}m)` : ''}` : (captured ? "GPS: Not Available" : "Gallery se upload (GPS nahi)");
+      const barH = Math.round(fs * 3.9);
+      g.fillStyle = "rgba(0, 0, 0, 0.75)";
+      g.fillRect(0, c.height - barH, c.width, barH);
+      g.fillStyle = "#ffffff";
+      g.font = `bold ${fs}px sans-serif`;
+      g.fillText(`WBSEDCL BHADRAPUR SS - ${label}`, fs * 0.6, c.height - barH + fs * 1.15);
+      g.fillText(gpsStr, fs * 0.6, c.height - barH + fs * 2.3);
+      g.font = `${Math.round(fs * 0.85)}px sans-serif`;
+      g.fillText(new Date().toLocaleString('en-IN'), fs * 0.6, c.height - barH + fs * 3.4);
+      return c.toDataURL('image/jpeg', 0.82);
+    }
+
+    async function handlePhotoUpload(event, type, captured = true) {
+      const files = [...event.target.files];
+      if (!files.length) return;
+      for (const f of files) {
+        try {
+          const data = await stampPhoto(f, type === 'before' ? "BEFORE WORK" : "AFTER / RECTIFIED", captured);
+          (type === 'before' ? beforeImgs : afterImgs).push(data);
+          renderBA();
+        } catch (e) { alert("Photo khul nahi payi. Dobara try karein."); }
+      }
+      event.target.value = '';
+    }
+    function renderBA() {
+      for (const [t, arr] of [['before', beforeImgs], ['after', afterImgs]]) {
+        document.getElementById(t + 'Grid').innerHTML = arr.map((src, i) =>
+          `<div class="extra-item"><img src="${src}" alt="${t} ${i + 1}"><button type="button" onclick="removeBA('${t}',${i})">&#10005;</button></div>`).join('');
+        document.getElementById(t + 'Count').textContent = arr.length ? ` (${arr.length})` : '';
+      }
+    }
+    function removeBA(t, i) { (t === 'before' ? beforeImgs : afterImgs).splice(i, 1); renderBA(); }
+    // old saved records hold one photo; new ones hold a list
+    const imgList = (d, t) => Array.isArray(d[t + 'Imgs']) ? d[t + 'Imgs'] : (d[t + 'Img'] ? [d[t + 'Img']] : []);
+
+    async function handleExtraPhotos(event, captured = true) {
+      const files = [...event.target.files];
+      for (const f of files) {
+        try { extraImages.push(await stampPhoto(f, "SITE PHOTO", captured)); renderExtra(); } catch (e) {}
+      }
+      event.target.value = '';
+    }
+    function renderExtra() {
+      document.getElementById('extraGrid').innerHTML = extraImages.map((src, i) =>
+        `<div class="extra-item"><img src="${src}" alt="Photo ${i + 1}"><button type="button" onclick="removeExtra(${i})">&#10005;</button></div>`).join('');
+      document.getElementById('extraCount').textContent = extraImages.length ? `(${extraImages.length})` : '';
+    }
+    function removeExtra(i) { extraImages.splice(i, 1); renderExtra(); }
+
+    /* =========================================================================
+       SETTINGS: profile and editable option lists (survey section is not touched)
+    ========================================================================= */
+    // ---- Fixed profile: change only here, in the code ----
+    const SETTINGS_CODE = '786';   // code needed to change or add options
+    const PROFILE = { name: 'Rafiqul Shaikh', designation: '[Bhadrapur SS]', photo: 'icons/profile.jpg' };
+
+    const DEFAULTS = {
+      sumExisting: true, sumNew: true,
+      feeders: ['AKALIPUR', 'HAMIDPUR', 'KRISHNAPUR', 'LOHAPUR', 'KATAGORIA', 'BHABANIPUR', 'KAITHA', 'NAKPUR', 'NIDHIA', 'BHAGALDIGHI'],
+      categories: ['BREAKDOWN', 'POLE BROKEN', 'POLE STRAIGHTENING', 'WIRE RESAGGING UNDER MAN HEIGHT', 'EMERGENCY TREE TRIMMING SHUTDOWN', 'EXISTING 11KV LINE MIDDLE SPAN POLE', 'EXISTING 33KV LINE MIDDLE SPAN POLE', 'OTHERS'],
+      faults: ['Pin insulator failure', 'Disc insulator failure', 'Post insulator failure', 'Conductor snap', 'L.A', 'Pole broken', 'Bird fault', 'Tree fall on conductor', 'Other'],
+      surveyFeeders: ['AKALIPUR', 'HAMIDPUR', 'KRISHNAPUR', 'LOHAPUR', 'KATAGORIA', 'BHABANIPUR', 'KAITHA', 'NAKPUR', 'NIDHIA', 'BHAGALDIGHI'],
+      lineTypes: ['11 KV', '33 KV', 'LT 440 V'],
+      ltSizes: ['ABC 3x95+1x70', 'ABC 3x70+1x50', 'ABC 3x50+1x35', 'ABC 1 Phase 2x16', 'AAAC / ACSR Wire', 'UG Cable'],
+      surveyModes: [
+        { name: 'Existing {KV} Line', kind: 'existing', lt: false },
+        { name: 'Existing {KV} Middle Span Pole Need', kind: 'poleneed', lt: false },
+        { name: 'New Line Survey {KV}', kind: 'new', lt: false },
+        { name: 'LT 440 Volt Line Survey', kind: 'existing', lt: true },
+        { name: 'Existing 440 V Middle Span Pole Need', kind: 'poleneed', lt: true },
+        { name: 'New 440 V Line Survey', kind: 'new', lt: true }
+      ]
+    };
+    const LIST_DEFS = [['feeders', 'Feeder Names'], ['categories', 'Maintenance Categories'], ['faults', 'Breakdown Fault Types'], ['surveyFeeders', 'Survey: Feeder Names'], ['lineTypes', 'Survey: Line Types'], ['ltSizes', 'Survey: Wire / Cable Types (LT)']];
+    let settings = JSON.parse(JSON.stringify(DEFAULTS));
+
+    async function putStorage(key, val) {
+      try {
+        const db = await openDB();
+        await new Promise((resolve, reject) => {
+          const tx = db.transaction('kv', 'readwrite');
+          tx.objectStore('kv').put(val, key);
+          tx.oncomplete = resolve;
+          tx.onerror = tx.onabort = () => reject(tx.error);
+        });
+        return true;
+      } catch (e) { alert("Save nahi hua. Storage full ya blocked hai."); return false; }
+    }
+
+    function fillSelect(id, list, placeholder) {
+      const sel = document.getElementById(id), cur = sel.value;
+      sel.innerHTML = (placeholder ? `<option value="">${esc(placeholder)}</option>` : '') + list.map(x => `<option value="${esc(x)}">${esc(x)}</option>`).join('');
+      if (list.includes(cur)) sel.value = cur;
+    }
+
+    function applySettings() {
+      FOOTER_SIGNATURE = `${PROFILE.name} ${PROFILE.designation}`.replace(/\s+/g, ' ').trim();
+      document.getElementById('profileImgHdr').src = PROFILE.photo;
+      document.getElementById('sumExisting').checked = settings.sumExisting !== false;
+      document.getElementById('sumNew').checked = settings.sumNew !== false;
+      fillSelect('feederName', settings.feeders, '-- Select Feeder --');
+      fillSelect('maintCategory', settings.categories);
+      fillSelect('bdFaultType', settings.faults);
+      // Survey options
+      document.getElementById('feederSuggestions').innerHTML = settings.surveyFeeders.map(x => `<option value="${esc(x)}"></option>`).join('');
+      const lt = document.getElementById('surveyLineType'), curLine = lt.value;
+      lt.innerHTML = settings.lineTypes.map(x => `<option value="${esc(x)}">${esc(x)} Line</option>`).join('');
+      if (settings.lineTypes.includes(curLine)) lt.value = curLine;
+      refreshModeLabels();
+      updateMaintCategoryUI();
+    }
+
+    async function loadSettings() {
+      const saved = await safeGetStorage('wbsedcl_settings');
+      if (saved && !Array.isArray(saved)) {
+        settings = Object.assign({}, DEFAULTS, saved);
+        // One time: older phones get the LT 440 V line type too
+        // One time: new categories and LT modes reach phones that already saved settings
+        if (!saved.v15) {
+          settings.v15 = true;
+          settings.categories = settings.categories.map(c => c === 'TREE TRIMMING' ? 'EMERGENCY TREE TRIMMING SHUTDOWN' : c);
+          ['EXISTING 11KV LINE MIDDLE SPAN POLE', 'EXISTING 33KV LINE MIDDLE SPAN POLE'].forEach(c => {
+            if (!settings.categories.includes(c)) { const i = settings.categories.indexOf('OTHERS'); settings.categories.splice(i < 0 ? settings.categories.length : i, 0, c); }
+          });
+          (settings.surveyModes || []).length && DEFAULTS.surveyModes.forEach(m => { if (!settings.surveyModes.some(x => x.name === m.name)) settings.surveyModes.push(m); });
+          putStorage('wbsedcl_settings', settings);
+        }
+        if (!saved.ltAdded) {
+          settings.ltAdded = true;
+          if (!settings.lineTypes.includes('LT 440 V')) settings.lineTypes = settings.lineTypes.concat(['LT 440 V']);
+          putStorage('wbsedcl_settings', settings);
+        }
+      }
+      applySettings();
+    }
+
+    function addOptRow(key, value = '') {
+      const row = document.createElement('div');
+      row.className = 'opt-row';
+      row.innerHTML = `<input type="text" value="${esc(value)}" placeholder="Naya option likhein"><button type="button" class="btn btn-danger btn-sm" onclick="this.parentElement.remove()">&#10005;</button>`;
+      document.getElementById('list_' + key).appendChild(row);
+      if (!value) { row.closest('details').open = true; row.querySelector('input').focus(); }
+    }
+
+    function addModeRow(m = { name: '', kind: 'existing', lt: false }) {
+      const row = document.createElement('div');
+      row.className = 'opt-row';
+      row.style.flexWrap = 'wrap';
+      row.innerHTML = `<input type="text" class="m-name" value="${esc(m.name)}" placeholder="Mode ka naam" style="flex:1 1 100%;"><select class="m-kind" style="flex:1;"><option value="existing">Existing line</option><option value="poleneed">Naye pole (middle span)</option><option value="new">New line</option></select><label class="check" style="flex:0 0 auto;"><input type="checkbox" class="m-lt"> LT</label><button type="button" class="btn btn-danger btn-sm" onclick="this.parentElement.remove()">&#10005;</button>`;
+      row.querySelector('.m-kind').value = m.kind;
+      row.querySelector('.m-lt').checked = !!m.lt;
+      document.getElementById('list_modes').appendChild(row);
+      if (!m.name) { row.closest('details').open = true; row.querySelector('input').focus(); }
+    }
+
+    function renderSettingsForm(src) {
+      document.getElementById('setPhotoImg').src = PROFILE.photo;
+      document.getElementById('setNameShow').textContent = PROFILE.name;
+      document.getElementById('setDesigShow').textContent = PROFILE.designation;
+      document.getElementById('setLists').innerHTML = LIST_DEFS.map(([k, title]) =>
+        `<details class="opt-box"><summary>${title}</summary><div id="list_${k}"></div><button type="button" class="btn btn-outline btn-sm" onclick="addOptRow('${k}')">+ Add</button></details>`).join('') +
+        `<details class="opt-box"><summary>Survey: Modes</summary><p class="note">Naam mein {KV} likhne par wahan Line Type ka naam aa jata hai. "LT" tick karne par us mode mein line transformer (DTR) se shuru hoti hai.</p><div id="list_modes"></div><button type="button" class="btn btn-outline btn-sm" onclick="addModeRow()">+ Add</button></details>`;
+      LIST_DEFS.forEach(([k]) => src[k].forEach(x => addOptRow(k, x)));
+      src.surveyModes.forEach(m => addModeRow(m));
+    }
+
+    function openSettings() { renderSettingsForm(settings); document.getElementById('settingsModal').classList.remove('hidden'); }
+    function closeSettings() { document.getElementById('settingsModal').classList.add('hidden'); }
+    function resetSettingsForm() { if (confirm("Saari lists default par laayein? (Save dabane par hi lagega)")) renderSettingsForm(DEFAULTS); }
+
+    async function saveSettings() {
+      const code = prompt("Option badalne ya jodne ke liye code daalein:");
+      if (code === null) return;
+      if (code.trim() !== SETTINGS_CODE) { alert("Galat code. Kuch nahi badla."); return; }
+      const next = Object.assign({}, settings);
+      ['name', 'designation', 'photo'].forEach(k => delete next[k]);
+      for (const [k, title] of LIST_DEFS) {
+        const vals = [...new Set([...document.querySelectorAll(`#list_${k} input`)].map(i => i.value.trim()).filter(Boolean))];
+        if (!vals.length && !['feeders', 'surveyFeeders'].includes(k)) { alert(`${title} mein kam se kam ek option rakhein.`); return; }
+        next[k] = vals;
+      }
+      const modes = [...document.querySelectorAll('#list_modes .opt-row')].map(r => ({ name: r.querySelector('.m-name').value.trim(), kind: r.querySelector('.m-kind').value, lt: r.querySelector('.m-lt').checked })).filter(m => m.name);
+      if (!modes.length) { alert("Survey Modes mein kam se kam ek mode rakhein."); return; }
+      next.surveyModes = modes;
+      if (!await putStorage('wbsedcl_settings', next)) return;
+      settings = next;
+      applySettings();
+      closeSettings();
+    }
+
+    /* =========================================================================
+       COLLECT FORM DATA, SAVE, PRINT A4, WHATSAPP SHARE
+    ========================================================================= */
+    function collectFormData() {
+      const v = id => document.getElementById(id).value.trim();
+      return {
+        id: Date.now(),
+        date: new Date().toLocaleString('en-IN'),
+        mode: currentMaintMode,
+        feeder: v('feederName'),
+        location: v('locationName'),
+        gps: currentGPS.lat ? `${currentGPS.lat}, ${currentGPS.lon}` : "",
+        maintCategory: v('maintCategory'),
+        bdType: document.getElementById('bdPrevChk').checked ? 'Previous B/D' : '',
+        bdFaultType: v('bdFaultType'),
+        bdFaultNote: v('bdFaultNote'),
+        poleType: v('poleType'),
+        poleReason: v('poleReason'),
+        poleDesc: v('poleDesc'),
+        othersTitle: v('othersTitle'),
+        generalDesc: v('generalDesc'),
+        rectifiedText: v('rectifiedText'),
+        beforeImgs: beforeImgs.slice(),
+        afterImgs: afterImgs.slice(),
+        extraImgs: extraImages.slice(),
+        drawingImg: attachedDrawingBase64,
+        drawingSummary: attachedSummary
+      };
+    }
+
+    // Empty values (and old placeholders like "-") are never shown
+    const has = x => { const t = String(x ?? '').trim(); return t !== '' && !['-', 'Not Selected', 'Not Available'].includes(t); };
+
+    function buildTextSummary(d) {
+      const L = [];
+      const add = (label, x) => { if (has(x)) L.push(`${label}: ${String(x).trim()}`); };
+      L.push(`*WBSEDCL - BHADRAPUR 33/11 KV SUB STATION*`);
+      add('Date', d.date); add('Section', d.mode); add('Feeder', d.feeder); add('Location', d.location); add('GPS', d.gps);
+      if (d.mode === 'MAINTENANCE') {
+        add('Category', d.maintCategory);
+        if (d.maintCategory === 'BREAKDOWN') {
+          add('B/D Type', d.bdType); add('Fault', d.bdFaultType); add('Note', d.bdFaultNote);
+        } else if (d.maintCategory === 'POLE BROKEN') {
+          add('Pole Type', d.poleType); add('Reason', d.poleReason); add('Description', d.poleDesc);
+        } else {
+          if (d.maintCategory === 'OTHERS') add('Work', d.othersTitle);
+          add('Details', d.generalDesc);
+        }
+      } else {
+        add('Complainant', d.whoComplain); add('Docket No', d.docketNo); add('Consumer', d.consumerDetails); add('Comp Type', d.compType);
+        add('Result', has(d.compResult) ? d.compResult + (has(d.compResultText) ? ` (${d.compResultText})` : '') : d.compResultText);
+      }
+      add('Rectified', d.rectifiedText);
+      L.push(`--- ${FOOTER_SIGNATURE} ---`);
+      if (has(d.gps)) L.unshift(`Map: https://maps.google.com/?q=${d.gps.replace(/\s/g, '')}`);
+      return L.join('\n');
+    }
+
+    async function printA4Report(customData = null) {
+      const raw = customData || collectFormData();
+      const d = Object.fromEntries(Object.entries(raw).map(([k, x]) => [k, (Array.isArray(x) || (x && typeof x === 'object')) ? x : esc(x)]));
+      const row = (th, x) => has(x) ? `<tr><th>${th}</th><td>${String(x).replace(/\n/g, '<br>')}</td></tr>` : '';
+      let rows = row('Date & Time', d.date) + row('Section', d.mode) + row('Feeder Name', d.feeder) + row('Village / Field Location', d.location) + row('GPS Coordinates', d.gps);
+      if (d.mode === 'MAINTENANCE') {
+        rows += row('Maintenance Category', d.maintCategory);
+        if (d.maintCategory === 'BREAKDOWN') {
+          rows += row('Breakdown Status', d.bdType) + row('Fault Type', d.bdFaultType) + row('Fault Details', d.bdFaultNote);
+        } else if (d.maintCategory === 'POLE BROKEN') {
+          rows += row('Type of Pole', d.poleType) + row('Reason', d.poleReason) + row('Description', d.poleDesc);
+        } else {
+          if (d.maintCategory === 'OTHERS') rows += row('Work Title', d.othersTitle);
+          rows += row('Details', d.generalDesc);
+        }
+      } else {
+        rows += row('Who Complain', d.whoComplain) + row('Docket No', d.docketNo) + row('Consumer Details', d.consumerDetails) + row('Complaint Type', d.compType);
+        rows += row('Result', has(d.compResult) ? d.compResult : '') + row('Result / Materials', d.compResultText);
+      }
+      rows += row('Rectified Work', d.rectifiedText);
+
+      let mediaHtml = "";
+      const bI = imgList(d, 'before'), aI = imgList(d, 'after');
+      const imgBlock = (arr, title) => arr.length ? `<div class="print-images">` + arr.map((im, i) =>
+        `<div class="print-img-card"><strong>${title}${arr.length > 1 ? ' ' + (i + 1) : ''}</strong><br><img src="${im}"></div>`).join('') + `</div>` : '';
+      mediaHtml += imgBlock(bI, 'BEFORE PHOTO') + imgBlock(aI, 'AFTER / RECTIFIED PHOTO');
+      if (d.extraImgs && d.extraImgs.length) {
+        mediaHtml += `<div class="print-images extra">` + d.extraImgs.map((im, i) =>
+          `<div class="print-img-card"><strong>PHOTO ${i + 1}</strong><br><img src="${im}"></div>`).join('') + `</div>`;
+      }
+      if (d.drawingImg) {
+        mediaHtml += `<div class="print-drawing"><strong>SURVEY DRAWING</strong><br><img src="${d.drawingImg}"></div>`;
+        mediaHtml += summaryHtml(d.drawingSummary);
+      }
+
+      const shape = document.getElementById('pageShape'); if (shape) shape.textContent = '';
+      document.getElementById('printArea').innerHTML = `
+        <div class="print-header">
+          <h2>WBSEDCL</h2>
+          <p>BHADRAPUR 33/11 KV SUB STATION - ${d.mode} REPORT</p>
+        </div>
+        <table class="print-table">${rows}</table>
+        ${mediaHtml}
+        <div class="print-footer">${esc(FOOTER_SIGNATURE)}</div>
+      `;
+      await Promise.all([...document.querySelectorAll('#printArea img')].map(i => i.decode().catch(() => {})));
+      window.print();
+    }
+
+    async function shareWhatsApp() {
+      const d = collectFormData();
+      const text = buildTextSummary(d);
+      if (navigator.share) {
+        try {
+          const files = [];
+          const dataURLtoFile = (dataurl, filename) => {
+            const arr = dataurl.split(','), mime = arr[0].match(/:(.*?);/)[1];
+            const bstr = atob(arr[1]); let n = bstr.length; const u8arr = new Uint8Array(n);
+            while(n--) u8arr[n] = bstr.charCodeAt(n);
+            return new File([u8arr], filename, {type: mime});
+          };
+          imgList(d, 'before').forEach((im, i) => files.push(dataURLtoFile(im, `before_${i + 1}.jpg`)));
+          imgList(d, 'after').forEach((im, i) => files.push(dataURLtoFile(im, `after_${i + 1}.jpg`)));
+          (d.extraImgs || []).forEach((im, i) => files.push(dataURLtoFile(im, `photo_${i + 1}.jpg`)));
+          if (d.drawingImg) files.push(dataURLtoFile(d.drawingImg, 'survey_drawing.jpg'));
+
+          if (files.length > 0 && navigator.canShare && navigator.canShare({ files })) {
+            await navigator.share({ title: 'WBSEDCL Report', text: text, files: files });
+            return;
+          }
+        } catch (err) {
+          console.log('File share fallback to text:', err);
+        }
+      }
+      window.open(`https://wa.me/?text=${encodeURIComponent(text)}`, '_blank');
+    }
+
+    async function saveMaintenanceRecord() {
+      const d = collectFormData();
+      let overwrite = false;
+      if (currentMaintId) {
+        const all = await safeGetStorage('wbsedcl_maint_records');
+        if (all.some(r => r.id === currentMaintId)) overwrite = confirm("OK = isi saved record mein update karein.\nCancel = naya alag record save karein.");
+      }
+      if (overwrite) {
+        const ok = await updateStorage('wbsedcl_maint_records', l => {
+          const k = l.findIndex(r => r.id === currentMaintId);
+          if (k >= 0) { d.id = currentMaintId; d.date = l[k].date; d.edited = new Date().toLocaleString('en-IN'); l[k] = d; } else l.unshift(d);
+        });
+        if (!ok) return;
+      } else {
+        if (!await updateStorage('wbsedcl_maint_records', l => l.unshift(d))) return;
+        currentMaintId = d.id; setEditBanner(d);
+      }
+      renderSavedMaint();
+      alert(overwrite ? "Record update ho gaya!" : "Record Successfully Saved!");
+    }
+
+    function setEditBanner(d) {
+      const bn = document.getElementById('editBanner');
+      if (!d) { bn.style.display = 'none'; return; }
+      document.getElementById('editBannerText').textContent = `Edit mode: ${[d.feeder, d.maintCategory, d.date].filter(has).join(' | ')} - Save dabane par isi record mein update hoga.`;
+      bn.style.display = 'block';
+    }
+    function setSel(id, val) {
+      const sel = document.getElementById(id);
+      if (val && ![...sel.options].some(o => o.value === val)) sel.add(new Option(val, val));
+      sel.value = val || sel.value;
+    }
+    async function editSavedMaint(idx) {
+      const list = await safeGetStorage('wbsedcl_maint_records');
+      const d = list[idx]; if (!d) return;
+      if (!confirm("Is record ko edit ke liye form mein kholein? Abhi form mein jo bhara hai woh badal jayega.")) return;
+      const set = (id, x) => { document.getElementById(id).value = x || ''; };
+      setSel('feederName', d.feeder);
+      set('locationName', d.location);
+      setSel('maintCategory', d.maintCategory);
+      updateMaintCategoryUI();
+      document.getElementById('bdPrevChk').checked = d.bdType === 'Previous B/D';
+      if (d.bdFaultType) setSel('bdFaultType', d.bdFaultType);
+      set('bdFaultNote', d.bdFaultNote); set('poleType', d.poleType); set('poleReason', d.poleReason); set('poleDesc', d.poleDesc);
+      set('othersTitle', d.othersTitle); set('generalDesc', d.generalDesc); set('rectifiedText', d.rectifiedText);
+      beforeImgs = imgList(d, 'before').slice(); afterImgs = imgList(d, 'after').slice(); renderBA();
+      extraImgs_set(d.extraImgs);
+      if (d.drawingImg) {
+        attachedDrawingBase64 = d.drawingImg; attachedSummary = d.drawingSummary || null;
+        const prev = document.getElementById('attachedDrawingPreview'); prev.src = d.drawingImg; prev.style.display = 'block';
+        document.getElementById('removeDrawBtn').classList.remove('hidden');
+      } else clearAttachedDrawing();
+      const m = String(d.gps || '').split(',').map(x => x.trim());
+      if (m.length === 2 && m[0]) {
+        currentGPS = { lat: m[0], lon: m[1] };
+        document.getElementById('gpsStatusText').textContent = `GPS (saved): ${m[0]}, ${m[1]}`;
+      }
+      currentMaintId = d.id; setEditBanner(d);
+      switchMainTab('maintenanceSection', document.getElementById('tabMaintBtn'));
+      window.scrollTo(0, 0);
+    }
+    function extraImgs_set(arr) { extraImages = Array.isArray(arr) ? arr.slice() : []; renderExtra(); }
+    function cancelMaintEdit() { currentMaintId = null; setEditBanner(null); }
+
+    async function renderSavedMaint() {
+      const list = await safeGetStorage('wbsedcl_maint_records');
+      const container = document.getElementById('savedMaintList');
+      if (!list.length) {
+        container.innerHTML = `<p style="font-size:0.85rem; color:#64748b;">No Records here.</p>`;
+        return;
+      }
+      container.innerHTML = list.map((item, idx) => `
+        <div class="saved-item">
+          <div class="saved-meta">
+            <strong>${esc([item.feeder, item.mode === 'MAINTENANCE' ? item.maintCategory : 'COMPLAINT'].filter(has).join(' - '))}</strong><br>
+            ${esc([item.location, item.date].filter(has).join(' | '))}
+          </div>
+          <div class="btn-group">
+            <button type="button" class="btn btn-primary btn-sm" onclick="editSavedMaint(${idx})">Edit</button>
+            <button type="button" class="btn btn-dark btn-sm" onclick="printSavedMaint(${idx})">Print</button>
+            <button type="button" class="btn btn-danger btn-sm" onclick="deleteSavedMaint(${idx})">Delete</button>
+          </div>
+        </div>
+      `).join('');
+    }
+
+    async function printSavedMaint(idx) {
+      const list = await safeGetStorage('wbsedcl_maint_records');
+      if (list[idx]) printA4Report(list[idx]);
+    }
+
+    async function deleteSavedMaint(idx) {
+      if (!confirm("Kya aap is record ko delete karna chahte hain?")) return;
+      const all = await safeGetStorage('wbsedcl_maint_records');
+      if (all[idx] && all[idx].id === currentMaintId) cancelMaintEdit();
+      await updateStorage('wbsedcl_maint_records', l => l.splice(idx, 1));
+      renderSavedMaint();
+    }
+
+    function resetMaintForm() {
+      if (!confirm("Form clear karein?")) return;
+      document.getElementById('locationName').value = "";
+      document.getElementById('bdFaultNote').value = "";
+      document.getElementById('bdPrevChk').checked = false;
+      document.getElementById('poleType').value = "";
+      document.getElementById('poleReason').value = "";
+      document.getElementById('poleDesc').value = "";
+      document.getElementById('othersTitle').value = "";
+      document.getElementById('generalDesc').value = "";
+      document.getElementById('rectifiedText').value = "";
+      beforeImgs = []; afterImgs = []; renderBA();
+      extraImages = []; renderExtra();
+      cancelMaintEdit();
+      clearAttachedDrawing();
+    }
+
+    function openSurveyToAttach() {
+      switchMainTab('surveySection', document.getElementById('tabSurveyBtn'));
+    }
+
+    function clearAttachedDrawing() {
+      attachedDrawingBase64 = "";
+      attachedSummary = null;
+      document.getElementById('attachedDrawingPreview').style.display = 'none';
+      document.getElementById('removeDrawBtn').classList.add('hidden');
+    }
+
+    /* =========================================================================
+       SECTION 2: SURVEY ON MAP
+       Tap-hold = pole form. One finger = move map. Two fingers = zoom.
+    ========================================================================= */
+    const canvas = document.getElementById('surveyCanvas');
+    let ctx = canvas.getContext('2d');
+    let items = [];
+    let selectedIndex = -1;
+    let compassHeading = 0;
+    let compassDirText = "Uttar (N)";
+
+    let leafletMap = null;
+    let mapVisible = true;
+    let mapType = 'm';
+    let tileLayer = null;
+    let lastPole = null;    // next pole is joined to this one
+    let movingItem = null;
+    let stayFor = null;
+    let history_ = [];
+    let sheet = null;       // what the pole form is working on
+    const tileUrl = t => `https://mt1.google.com/vt/lyrs=${t}&x={x}&y={y}&z={z}`;
+
+    function initMap() {
+      try {
+        if (leafletMap || typeof L === 'undefined') return;
+        leafletMap = L.map('leafletMap', { zoomControl: false, tapHold: true, tapTolerance: 15, dragging: !L.Browser.mobile }).setView([24.25, 87.85], 18);
+        tileLayer = L.tileLayer(tileUrl(mapType), { maxZoom: 20, attribution: 'Google' }).addTo(leafletMap);
+        leafletMap.on('move zoom resize', syncToMap);
+        leafletMap.on('dragstart', () => { gpsRecentre = false; });
+        leafletMap.on('contextmenu', onHold);
+        leafletMap.on('click', onTap);
+        showGPSOnMap();
+      } catch (e) {
+        console.log("Map init skipped:", e);
+      }
+    }
+
+    function syncToMap() {
+      if (!leafletMap || !leafletMap.getSize().x) return;
+      const at = ll => leafletMap.latLngToContainerPoint(ll);
+      items.forEach(it => { if (it.ll) { const p = at(it.ll); it.x = p.x; it.y = p.y; } });
+      redrawCanvas();
+    }
+
+    function toggleMapType() {
+      mapType = mapType === 'm' ? 'y' : 'm';
+      if (tileLayer) tileLayer.setUrl(tileUrl(mapType));
+      document.getElementById('leafletMap').classList.toggle('plain', mapType === 'm');
+      document.getElementById('mapTypeBtn').textContent = mapType === 'm' ? 'Hybrid Map' : 'Default Map';
+    }
+
+    function goToMyLocation() {
+      if (!leafletMap) return;
+      if (!gpsFix) { alert("GPS abhi nahi mila. Location ON karke thoda rukiye."); return; }
+      showGPSOnMap();
+      leafletMap.setView([gpsFix.coords.latitude, gpsFix.coords.longitude], 18);
+    }
+
+    function toggleFullscreen() {
+      const full = document.getElementById('canvasWrapper').classList.toggle('fullscreen');
+      document.getElementById('fullBtn').textContent = full ? 'Exit Full' : 'Full Screen';
+      if (leafletMap && L.Browser.mobile) { if (full) leafletMap.dragging.enable(); else leafletMap.dragging.disable(); }
+      setTimeout(() => {
+        resizeCanvas();
+        if (leafletMap) { leafletMap.invalidateSize(); syncToMap(); }
+      }, 100);
+    }
+
+    function resizeCanvas() {
+      const rect = canvas.parentElement.getBoundingClientRect();
+      if (rect.width === 0 || rect.height === 0) return;
+      canvas.width = rect.width;
+      canvas.height = rect.height;
+      redrawCanvas();
+    }
+
+    // ---- Survey mode ----
+    function curMode() {
+      const sel = document.getElementById('surveyMode');
+      return settings.surveyModes[Number(sel.value)] || settings.surveyModes[0] || { name: '', kind: 'existing', lt: false };
+    }
+    const isLT = () => !!curMode().lt;
+    function refreshModeLabels() {
+      const kv = document.getElementById('surveyLineType').value, sel = document.getElementById('surveyMode'), cur = sel.value;
+      sel.innerHTML = settings.surveyModes.map((m, i) => `<option value="${i}">${i + 1}. ${esc(m.name.replace(/\{KV\}/g, kv))}</option>`).join('');
+      if (settings.surveyModes[Number(cur)]) sel.value = cur;
+      redrawCanvas();
+    }
+    function onLineTypeChange() {
+      refreshModeLabels();
+      // An LT line type switches to the LT survey mode
+      if (/\bLT\b|440/i.test(document.getElementById('surveyLineType').value) && !isLT()) {
+        const i = settings.surveyModes.findIndex(m => m.lt);
+        if (i >= 0) { document.getElementById('surveyMode').value = String(i); redrawCanvas(); }
+      }
+    }
+    function modeName() {
+      const s = document.getElementById('surveyMode');
+      return s.options[s.selectedIndex] ? s.options[s.selectedIndex].text.replace(/^\d+\. /, '') : '';
+    }
+
+    // ---- Undo keeps a copy of the drawing before every change ----
+    function copyItems(list) {
+      const map = new Map();
+      list.forEach(it => { if (it.type !== 'LINE') map.set(it, Object.assign({}, it)); });
+      return list.map(it => it.type === 'LINE' ? Object.assign({}, it, { a: map.get(it.a), b: map.get(it.b) }) : map.get(it));
+    }
+    function remember() {
+      history_.push({ items: copyItems(items), last: items.indexOf(lastPole) });
+      if (history_.length > 100) history_.shift();
+    }
+    function undoCanvas() {
+      const h = history_.pop();
+      if (!h) return;
+      items = h.items;
+      lastPole = items[h.last] || null;
+      selectedIndex = items.indexOf(lastPole);
+      movingItem = null;
+      stayFor = null;
+      showHint();
+      redrawCanvas();
+    }
+    function clearCanvas() {
+      if (!confirm("Poori drawing clear karein? (Saved records delete nahi honge)")) return;
+      remember();
+      items = [];
+      lastPole = null;
+      selectedIndex = -1;
+      currentRecordId = null;
+      updateEditTag();
+      redrawCanvas();
+    }
+    function startNewLine() { lastPole = null; selectedIndex = -1; redrawCanvas(); }
+
+    // ---- Zoom to the whole drawing and back ----
+    let savedView = null;
+    function toggleDrawZoom() {
+      if (!leafletMap) return;
+      const btn = el('zoomBtn');
+      if (savedView) {
+        leafletMap.setView(savedView.c, savedView.z, { animate: false });
+        savedView = null; btn.textContent = 'Zoom Drawing';
+        return;
+      }
+      const pts = items.filter(i => i.ll).map(i => i.ll);
+      if (!pts.length) { alert("Pehle drawing banayein."); return; }
+      savedView = { c: leafletMap.getCenter(), z: leafletMap.getZoom() };
+      leafletMap.invalidateSize();
+      leafletMap.fitBounds(L.latLngBounds(pts), { padding: [30, 30], maxZoom: 19, animate: false });
+      btn.textContent = 'Normal View';
+    }
+
+
+    // ---- Counts for the print sheet ----
+    const SUM_ROWS = [['SP', 'SP'], ['DP', 'DP'], ['3POLE', '3 Pole'], ['4POLE', '4 Pole'], ['TRAPPING', 'Trapping'], ['DTR', 'DTR (Transformer)'], ['STAY', 'Stay Set'], ['CONS', 'Consumers'], ['LEN', 'Line Length'], ['LENW', 'Wire Length'], ['LENC', 'Cable Length']];
+    function getSummary() {
+      const T = {};
+      const add = (k, isNew, n = 1) => { (T[k] = T[k] || [0, 0])[isNew ? 1 : 0] += n; };
+      items.forEach(it => {
+        if (it.type === 'SYMBOL') { add(it.symbol, it.isNew); (it.stays || []).forEach(() => add('STAY', it.isNew)); if (it.cons && it.cons.length) add('CONS', it.isNew, it.cons.length); }
+        else if (it.type === 'LINE') { add('LEN', it.isNew, it.metres || 0); if (it.wire === 'Wire') add('LENW', it.isNew, it.metres || 0); if (it.wire === 'Cable') add('LENC', it.isNew, it.metres || 0); }
+      });
+      const rows = SUM_ROWS.filter(([k]) => T[k] && T[k][0] + T[k][1] > 0).map(([k, name]) => [name, T[k][0], T[k][1], T[k][0] + T[k][1], k.startsWith('LEN')]);
+      const both = rows.some(r => r[1] > 0) && rows.some(r => r[2] > 0);
+      const isNewMode = curMode().kind === 'new';
+      const show = document.getElementById(isNewMode ? 'sumNew' : 'sumExisting').checked;
+      const cons = items.filter(i => i.type === 'SYMBOL' && i.cons && i.cons.length).flatMap(i => i.cons.map(c => [tagOf(i) || i.symbol, c.name, c.meter, c.cid]));
+      return { rows, both, cons, text: document.getElementById('sumText').value.trim(), show };
+    }
+    function summaryHtml(sm) {
+      if (!sm || !sm.show) return '';
+      const val = (r, n) => r[4] ? `${n} m` : n;
+      let h = '';
+      if (sm.rows.length) {
+        h += `<table class="print-sum"><tr><th>Item</th>${sm.both ? '<th>Existing</th><th>New</th>' : ''}<th>Total</th></tr>` +
+          sm.rows.map(r => `<tr><td>${esc(r[0])}</td>${sm.both ? `<td>${val(r, r[1])}</td><td>${val(r, r[2])}</td>` : ''}<td><b>${val(r, r[3])}${r[4] && r[3] >= 1000 ? ` (${(r[3] / 1000).toFixed(2)} km)` : ''}</b></td></tr>`).join('') + '</table>';
+      }
+      if (sm.cons && sm.cons.length) {
+        h += `<table class="print-sum cons"><tr><th>Pole / DTR</th><th>Consumer Name</th><th>Meter No</th><th>Con ID</th></tr>` +
+          sm.cons.map(c => `<tr><td>${esc(c[0])}</td><td>${esc(c[1])}</td><td>${esc(c[2])}</td><td>${esc(c[3])}</td></tr>`).join('') + '</table>';
+      }
+      if (sm.text) h += `<div class="print-note">${esc(sm.text).replace(/\n/g, '<br>')}</div>`;
+      return h;
+    }
+    function updateSummaryLive() {
+      const box = document.getElementById('sumLive');
+      if (!box) return;
+      const rows = getSummary().rows;
+      box.textContent = rows.length ? rows.map(r => `${r[0]}: ${r[3]}${r[4] ? ' m' : ''}`).join('   |   ') : 'No Drawing available.';
+    }
+    function saveSumPrefs() {
+      settings.sumExisting = document.getElementById('sumExisting').checked;
+      settings.sumNew = document.getElementById('sumNew').checked;
+      putStorage('wbsedcl_settings', settings);
+    }
+
+    function showHint() {
+      const msg = stayFor
+        ? (stayKind === 'cont' ? 'Line jis taraf aage/pichhe jaati hai us disha mein map par tap karein' : 'Stay ki disha mein map par tap karein (jitne chahein)')
+        : movingItem ? 'Nayi jagah par tap karein' : '';
+      document.getElementById('hintText').textContent = msg;
+      document.getElementById('mapHint').style.display = msg ? 'flex' : 'none';
+      document.getElementById('stayDone').classList.toggle('hidden', !stayFor);
+    }
+    // Stay wire / "more line" arrow: tap the direction on the map; repeat for more
+    let stayKind = 'stay';
+    function addStay(pt) {
+      const p = stayFor, dx = pt.x - p.x, dy = pt.y - p.y;
+      if (Math.hypot(dx, dy) < 12) return;
+      remember();
+      const key = stayKind === 'cont' ? 'cont' : 'stays';
+      p[key] = (p[key] || []).concat([Math.round(Math.atan2(dy, dx) * 180 / Math.PI)]);
+      redrawCanvas();
+    }
+    function endStay() { stayFor = null; showHint(); redrawCanvas(); }
+    function sheetStay() { stayKind = 'stay'; stayFor = sheet.item; selectedIndex = items.indexOf(stayFor); closeSheet(); showHint(); redrawCanvas(); }
+    function sheetCont() { stayKind = 'cont'; stayFor = sheet.item; selectedIndex = items.indexOf(stayFor); closeSheet(); showHint(); redrawCanvas(); }
+    function renderStayList() {
+      const it = sheet && sheet.item, box = el('stayList'), ok = it && it.type !== 'TEXT';
+      const n = ok && it.stays ? it.stays.length : 0, m = ok && it.cont ? it.cont.length : 0;
+      el('stayCount').textContent = n;
+      el('contCount').textContent = m;
+      const rows = (key, name, arr) => arr.map((a, i) =>
+        `<div class="opt-row" style="align-items:center;"><span style="font-size:0.8rem; font-weight:700; min-width:50px;">${name} ${i + 1}</span><input type="range" min="0" max="360" value="${(a + 360) % 360}" style="flex:1;" onpointerdown="remember()" oninput="stayAngle(${i}, this.value, '${key}')"><button type="button" class="btn btn-danger btn-sm" onclick="stayDel(${i}, '${key}')">&#10005;</button></div>`).join('');
+      box.innerHTML = (n ? '<label>Stay ki side (slider se badlein)</label>' + rows('stays', 'Stay', it.stays) : '') +
+        (m ? '<label>More line arrow ki side (slider se badlein)</label>' + rows('cont', 'Arrow', it.cont) : '');
+    }
+    function stayAngle(i, v, key = 'stays') {
+      const it = sheet.item, a = Number(v);
+      it[key] = it[key].map((x, k) => k === i ? (a > 180 ? a - 360 : a) : x);
+      redrawCanvas();
+    }
+    function stayDel(i, key = 'stays') {
+      const it = sheet.item;
+      remember();
+      it[key] = it[key].filter((x, k) => k !== i);
+      renderStayList();
+      redrawCanvas();
+    }
+
+    // ---- Distances ----
+    const metresOf = (p, q) => Math.round(leafletMap.distance(p, q));
+    function setSpan(line, metres, manual) {
+      line.metres = metres;
+      line.manual = manual;
+      line.span = metres ? metres + 'm' : '';
+    }
+    const GRP_COL = ['#000000', '#dc2626', '#2563eb', '#16a34a', '#ea580c'];
+    let currentGrp = 0, printSpan = 'auto';
+    try { { const sv = localStorage.getItem('printPer'); printSpan = sv === 'auto' || !sv ? 'auto' : (Number(sv) || 'auto'); } const pm = localStorage.getItem('printMap'); if (pm !== null) setTimeout(() => { el('printMap').checked = pm === '1'; }, 0); } catch (e) {}
+    function buildMiniButtons() {
+      el('grpBtns').innerHTML = GRP_COL.map((c, i) => `<button type="button" class="toggle-btn grp-btn" data-g="${i}" onclick="setGrp(${i})" style="flex:0 0 34px; padding:4px 0; border-bottom:4px solid ${c};">${i + 1}</button>`).join('');
+      el('spanBtns').innerHTML = ['auto', 10, 15, 20, 25, 30, 40].map(v => `<button type="button" class="toggle-btn ps-btn" data-v="${v}" onclick="setPrintSpan(this.dataset.v)" style="flex:0 0 ${v === 'auto' ? 46 : 36}px; padding:4px 0; font-size:0.72rem;">${v === 'auto' ? 'Auto' : v}</button>`).join('');
+      setGrp(currentGrp); setPrintSpan(printSpan);
+      el('printMap').addEventListener('change', () => { try { localStorage.setItem('printMap', el('printMap').checked ? '1' : '0'); } catch (e) {} });
+    }
+    function setGrp(g) { currentGrp = g; document.querySelectorAll('.grp-btn').forEach(b => b.classList.toggle('active', Number(b.dataset.g) === g)); }
+    function setPrintSpan(v) { v = v === 'auto' ? 'auto' : Number(v); printSpan = v; try { localStorage.setItem('printPer', v); } catch (e) {} document.querySelectorAll('.ps-btn').forEach(b => b.classList.toggle('active', b.dataset.v === String(v))); }
+    function addLine(a, b, metres, manual, isNew, extra) {
+      const line = Object.assign({ type: 'LINE', a, b, isNew, grp: currentGrp }, extra || {});
+      setSpan(line, metres, manual);
+      items.push(line);
+    }
+
+    // ---- Touch ----
+    function findAt(pt) {
+      for (let i = items.length - 1; i >= 0; i--) {
+        const it = items[i];
+        if (it.type !== 'LINE' && Math.hypot(it.x - pt.x, it.y - pt.y) < 24) return it;
+      }
+      return null;
+    }
+    function findLineAt(pt) {
+      let best = null;
+      items.forEach(l => {
+        if (l.type !== 'LINE') return;
+        const dx = l.b.x - l.a.x, dy = l.b.y - l.a.y;
+        const t = Math.max(0, Math.min(1, ((pt.x - l.a.x) * dx + (pt.y - l.a.y) * dy) / (dx * dx + dy * dy || 1)));
+        const x = l.a.x + t * dx, y = l.a.y + t * dy, d = Math.hypot(pt.x - x, pt.y - y);
+        if (d < 18 && (!best || d < best.d)) best = { line: l, x, y, d };
+      });
+      return best;
+    }
+
+    function moveTo(ll) {
+      remember();
+      movingItem.ll = ll;
+      syncToMap();
+      items.forEach(l => {
+        if (l.type === 'LINE' && !l.manual && (l.a === movingItem || l.b === movingItem)) setSpan(l, metresOf(l.a.ll, l.b.ll), false);
+      });
+      movingItem = null;
+      showHint();
+      redrawCanvas();
+    }
+
+    function onTap(e) {
+      if (stayFor) { addStay(e.containerPoint); return; }
+      if (movingItem) { moveTo(e.latlng); return; }
+      const hit = findAt(e.containerPoint);
+      if (hit && hit.type === 'SYMBOL') {
+        // Tap selects a pole (the line carries on from it); tap again to unselect
+        if (lastPole === hit) { lastPole = null; selectedIndex = -1; }
+        else { lastPole = hit; selectedIndex = items.indexOf(hit); }
+        redrawCanvas();
+      }
+    }
+
+    let lastHold = 0;
+    function onHold(e) {
+      // Some phones report one long press twice
+      if (stayFor || sheet || Date.now() - lastHold < 900) return;
+      lastHold = Date.now();
+      if (movingItem) { moveTo(e.latlng); return; }
+      const hit = findAt(e.containerPoint);
+      if (hit) return openSheet({ kind: 'edit', item: hit });
+      const on = findLineAt(e.containerPoint);
+      if (on) return openSheet({ kind: 'split', line: on.line, ll: leafletMap.containerPointToLatLng([on.x, on.y]) });
+      openSheet({ kind: 'new', ll: e.latlng });
+    }
+
+    // ---- Pole form ----
+    const POLE_TYPES = [['SP', 'SP'], ['DP', 'DP'], ['3POLE', '3 Pole'], ['4POLE', '4 Pole'], ['DTR', 'DTR'], ['TRAPPING', 'Trapping'], ['TEXT', 'Sirf Text']];
+    const el = id => document.getElementById(id);
+
+    let lastWire = 'Wire', lastWireDetail = '';
+    const tagOf = it => it.no ? (it.symbol === 'DTR' ? `DTR-${it.no}` : `P-${it.no}`) : '';
+    function pickWire(w) {
+      sheet.wire = w;
+      el('wireW').classList.toggle('active', w === 'Wire');
+      el('wireC').classList.toggle('active', w === 'Cable');
+    }
+    function addConsRow(c = {}) {
+      const row = document.createElement('div');
+      row.className = 'cons-row';
+      row.innerHTML = `<div style="display:flex; gap:6px;"><input type="text" class="c-name" placeholder="Consumer name" value="${esc(c.name || '')}"><button type="button" class="btn btn-danger btn-sm" onclick="this.closest('.cons-row').remove()">&#10005;</button></div><div style="display:flex; gap:6px;"><input type="text" class="c-meter" placeholder="Meter no" value="${esc(c.meter || '')}"><input type="text" class="c-cid" placeholder="Con ID" value="${esc(c.cid || '')}"></div>`;
+      el('consList').appendChild(row);
+    }
+    function collectCons() {
+      return [...document.querySelectorAll('#consList .cons-row')].map(r => ({ name: r.querySelector('.c-name').value.trim(), meter: r.querySelector('.c-meter').value.trim(), cid: r.querySelector('.c-cid').value.trim() })).filter(c => c.name || c.meter || c.cid);
+    }
+
+    function pickType(t) {
+      sheet.type = t;
+      el('kvaWrap').classList.toggle('hidden', t !== 'DTR');
+      el('sheetNoLabel').textContent = t === 'DTR' ? 'DTR No' : 'Pole No';
+      document.querySelectorAll('#sheetTypes button').forEach(b => b.classList.toggle('active', b.dataset.t === t));
+      el('sheetPoleOnly').classList.toggle('hidden', t === 'TEXT');
+    }
+    function pickAge(isNew) {
+      sheet.isNew = isNew;
+      el('ageOld').classList.toggle('active', !isNew);
+      el('ageNew').classList.toggle('active', isNew);
+    }
+    function checkSpan() { el('spanWarn').classList.toggle('hidden', !(Number(el('sheetSpan').value) > 100)); }
+
+    const llText = ll => `${ll.lat.toFixed(6)}, ${ll.lng.toFixed(6)}`;
+
+    function useGPSForPole() {
+      if (!gpsFix) { alert("GPS abhi nahi mila. Location ON karke thoda rukiye."); return; }
+      const c = gpsFix.coords;
+      if (c.accuracy > 30 && !confirm(`GPS weak hai (±${Math.round(c.accuracy)} m). Phir bhi lagayein?`)) return;
+      el('sheetLL').value = `${c.latitude.toFixed(6)}, ${c.longitude.toFixed(6)}`;
+      el('sheetShowLL').checked = true;
+    }
+
+    function openSheet(s) {
+      sheet = s;
+      const item = s.item, isEdit = s.kind === 'edit';
+      const newMode = curMode().kind !== 'existing';
+      let metres = null, label = 'আগের পোল থেকে দূরত্ব (meter)';
+      if (s.kind === 'new' && items.includes(lastPole)) metres = metresOf(lastPole.ll, s.ll);
+      if (s.kind === 'split') { metres = metresOf(s.line.a.ll, s.ll); label = `Pehle pole se doori (meter), poora span ${s.line.span || '-'}`; }
+      if (isEdit) {
+        s.incoming = items.find(l => l.type === 'LINE' && l.b === item) || items.find(l => l.type === 'LINE' && l.a === item);
+        if (s.incoming) { metres = s.incoming.metres; label = 'Line ki doori (meter)'; }
+      }
+      s.auto = metres === null ? '' : String(metres);
+
+      el('sheetTitle').textContent = isEdit ? (item.type === 'TEXT' ? 'Edit Text' : 'Edit Pole') : s.kind === 'split' ? 'Middle Span Pole' : 'New Pole';
+      el('sheetTypes').innerHTML = POLE_TYPES
+        .filter(([t]) => isEdit ? (t === 'TEXT') === (item.type === 'TEXT') : !(t === 'TEXT' && s.kind === 'split'))
+        .map(([t, name]) => `<button type="button" class="toggle-btn" data-t="${t}" onclick="pickType('${t}')">${name}</button>`).join('');
+      el('sheetSpanLabel').textContent = label;
+      el('sheetSpan').value = s.auto;
+      el('sheetSpanWrap').classList.toggle('hidden', metres === null);
+      s.llStart = llText(isEdit ? item.ll : s.ll);
+      el('sheetLL').value = s.llStart;
+      el('sheetShowLL').checked = isEdit && !!item.showLL;
+      el('sheetNote').value = isEdit ? (item.type === 'TEXT' ? item.text : item.note || '') : '';
+      el('sheetAngle').value = isEdit ? item.angle || 0 : 0;
+      el('sheetEdit').classList.toggle('hidden', !isEdit);
+      el('sheetPoleEdit').classList.toggle('hidden', !isEdit || item.type === 'TEXT');
+      el('joinBtn').classList.toggle('hidden', !(isEdit && items.includes(lastPole) && lastPole !== item));
+      const lt = isLT();
+      el('ltFields').classList.toggle('hidden', !lt || (isEdit && item.type === 'TEXT'));
+      el('wireWrap').classList.toggle('hidden', !lt);
+      el('startBtn').classList.toggle('hidden', lt);
+      el('sheetNo').value = isEdit ? item.no || '' : '';
+      el('sheetKva').value = isEdit ? item.kva || '' : '';
+      el('consList').innerHTML = '';
+      (isEdit && item.cons ? item.cons : []).forEach(c => addConsRow(c));
+      const ref = s.incoming || (s.kind === 'split' ? s.line : null);
+      pickWire(ref && ref.wire ? ref.wire : lastWire);
+      el('sheetWireDetail').value = ref && ref.wireDetail !== undefined ? ref.wireDetail : lastWireDetail;
+      el('sheetGrp').value = String(ref && ref.grp ? ref.grp : (ref ? 0 : currentGrp));
+      el('sheetSpecial').checked = !!(ref && ref.special);
+      el('sheetSpecialTag').value = ref && ref.tag ? ref.tag : '';
+      el('ltSizeList').innerHTML = settings.ltSizes.map(x => `<option value="${esc(x)}"></option>`).join('');
+      renderStayList();
+      pickType(isEdit ? (item.type === 'TEXT' ? 'TEXT' : item.symbol) : 'SP');
+      pickAge(isEdit ? !!item.isNew : newMode);
+      checkSpan();
+
+      const box = el('poleSheet');
+      box.classList.remove('hidden');
+      // Ignore the finger lifting after the hold
+      box.style.pointerEvents = 'none';
+      setTimeout(() => { box.style.pointerEvents = ''; }, 400);
+    }
+
+    function closeSheet() {
+      el('poleSheet').classList.add('hidden');
+      el('sheetNote').blur(); el('sheetSpan').blur();
+      sheet = null;
+    }
+
+    function sheetOK() {
+      const s = sheet, note = el('sheetNote').value.trim(), angle = Number(el('sheetAngle').value);
+      const typed = el('sheetSpan').value.trim();
+      const metres = Math.max(0, Math.round(Number(typed) || 0)), manual = typed !== s.auto;
+      if (s.type === 'TEXT' && !note) { alert("Text likhein."); return; }
+      const lt = isLT(), no = el('sheetNo').value.trim(), kva = s.type === 'DTR' ? el('sheetKva').value.trim() : '', cons = collectCons();
+      const wireInfo = Object.assign(lt ? { wire: s.wire, wireDetail: el('sheetWireDetail').value.trim() } : {}, { special: el('sheetSpecial').checked, tag: el('sheetSpecialTag').value.trim(), grp: Number(el('sheetGrp').value) });
+      if (s.kind !== 'edit' && !el('sheetSpanWrap').classList.contains('hidden')) setGrp(wireInfo.grp);
+      if (lt && !el('sheetSpanWrap').classList.contains('hidden')) { lastWire = s.wire; lastWireDetail = wireInfo.wireDetail; }
+      // Typed or GPS Lat/Long moves the pole to that exact spot
+      const showLL = el('sheetShowLL').checked, llValue = el('sheetLL').value.trim();
+      let newLL = null;
+      if (s.type !== 'TEXT' && llValue !== s.llStart) {
+        const m = llValue.match(/^(-?\d+(?:\.\d+)?)\s*[, ]\s*(-?\d+(?:\.\d+)?)$/);
+        if (!m || Math.abs(m[1]) > 90 || Math.abs(m[2]) > 180) { alert("Lat, Long aise likhein: 24.288288, 87.946541"); return; }
+        newLL = L.latLng(Number(m[1]), Number(m[2]));
+      }
+      remember();
+      if (newLL && s.kind !== 'edit') s.ll = newLL;
+
+      if (s.kind === 'edit') {
+        const it = s.item;
+        if (it.type === 'TEXT') it.text = note;
+        else {
+          // A change of Old/New also changes the line leading to this pole
+          if (!!it.isNew !== s.isNew) items.forEach(l => { if (l.type === 'LINE' && l.b === it) l.isNew = s.isNew; });
+          Object.assign(it, { symbol: s.type, note, isNew: s.isNew, showLL });
+          if (lt) Object.assign(it, { no, kva, cons });
+          if (newLL) {
+            it.ll = newLL;
+            items.forEach(l => { if (l.type === 'LINE' && !l.manual && (l.a === it || l.b === it)) setSpan(l, metresOf(l.a.ll, l.b.ll), false); });
+          }
+        }
+        it.angle = angle;
+        if (s.incoming && manual) setSpan(s.incoming, metres, true);
+        if (s.incoming) Object.assign(s.incoming, wireInfo);
+      } else if (s.type === 'TEXT') {
+        items.push({ type: 'TEXT', ll: s.ll, text: note, angle: 0 });
+      } else {
+        const pole = { type: 'SYMBOL', symbol: s.type, ll: s.ll, angle: 0, note, isNew: s.isNew, showLL };
+        if (lt) Object.assign(pole, { no, kva, cons });
+        items.push(pole);
+        if (s.kind === 'split') {
+          const old = s.line, total = old.metres;
+          items.splice(items.indexOf(old), 1);
+          const first = manual && typed ? metres : metresOf(old.a.ll, s.ll);
+          addLine(old.a, pole, first, manual, old.isNew, wireInfo);
+          const keepTotal = (old.manual || manual) && total > first;
+          addLine(pole, old.b, keepTotal ? total - first : metresOf(s.ll, old.b.ll), keepTotal, old.isNew, wireInfo);
+        } else if (items.includes(lastPole)) {
+          addLine(lastPole, pole, manual && typed ? metres : metresOf(lastPole.ll, s.ll), manual && !!typed, s.isNew, wireInfo);
+        }
+        lastPole = pole;
+      }
+      selectedIndex = items.indexOf(lastPole);
+      closeSheet();
+      syncToMap();
+    }
+
+    function sheetDelete() {
+      const it = sheet.item;
+      remember();
+      items = items.filter(x => x !== it && x.a !== it && x.b !== it);
+      if (lastPole === it) lastPole = null;
+      selectedIndex = -1;
+      closeSheet();
+      redrawCanvas();
+    }
+    function sheetMove() { movingItem = sheet.item; closeSheet(); showHint(); }
+    function sheetFrom() { lastPole = sheet.item; selectedIndex = items.indexOf(lastPole); closeSheet(); redrawCanvas(); }
+    // Point every connected line away from the chosen pole
+    function sheetStart() {
+      const root = sheet.item;
+      remember();
+      const seen = new Set([root]), done = new Set(), queue = [root];
+      while (queue.length) {
+        const pole = queue.shift();
+        items.forEach(l => {
+          if (l.type !== 'LINE' || done.has(l) || (l.a !== pole && l.b !== pole)) return;
+          done.add(l);
+          if (l.b === pole) { l.b = l.a; l.a = pole; }
+          if (!seen.has(l.b)) { seen.add(l.b); queue.push(l.b); }
+        });
+      }
+      closeSheet();
+      redrawCanvas();
+    }
+    // START = a pole that lines leave but none arrive at
+    // LT survey: lines run away from a DTR. No DTR = no START and no arrows.
+    function orientFromDTR() {
+      const roots = items.filter(p => p.type === 'SYMBOL' && p.symbol === 'DTR');
+      const seen = new Set(roots), done = new Set(), queue = roots.slice();
+      while (queue.length) {
+        const pole = queue.shift();
+        items.forEach(l => {
+          if (l.type !== 'LINE' || done.has(l) || (l.a !== pole && l.b !== pole)) return;
+          done.add(l);
+          if (l.b === pole) { l.b = l.a; l.a = pole; }
+          if (!seen.has(l.b)) { seen.add(l.b); queue.push(l.b); }
+        });
+      }
+      items.forEach(l => { if (l.type === 'LINE') l.noArrow = !done.has(l); });
+      return roots.length > 0;
+    }
+    function markStarts() {
+      if (curMode().lt) {
+        const found = orientFromDTR();
+        items.forEach(p => {
+          if (p.type === 'SYMBOL') p.isStart = found && p.symbol === 'DTR' && items.some(l => l.type === 'LINE' && l.a === p);
+        });
+        return;
+      }
+      items.forEach(l => { if (l.type === 'LINE') l.noArrow = false; });
+      items.forEach(p => {
+        if (p.type !== 'SYMBOL') return;
+        p.isStart = items.some(l => l.type === 'LINE' && l.a === p) && !items.some(l => l.type === 'LINE' && l.b === p);
+      });
+    }
+
+    function sheetJoin() {
+      const it = sheet.item;
+      remember();
+      addLine(lastPole, it, metresOf(lastPole.ll, it.ll), false, !!(lastPole.isNew || it.isNew));
+      lastPole = it;
+      selectedIndex = items.indexOf(it);
+      closeSheet();
+      redrawCanvas();
+    }
+
+    // ---- Drawing ----
+    // Distance from the pole centre to the edge of its symbol, in the stay's direction
+    function stayEdge(it, a) {
+      const r = (a - (it.angle || 0)) * Math.PI / 180, dx = Math.cos(r), dy = Math.sin(r);
+      const seg = (x, y, h) => Math.hypot(x - Math.max(-h, Math.min(h, x)), y);
+      const inside = (x, y) => {
+        switch (it.symbol) {
+          case 'DP': return seg(x, y, 10) <= 5.5;
+          case '3POLE': return seg(x, y, 16) <= 5.5;
+          case '4POLE': return Math.abs(x) <= 16 && Math.abs(y) <= 16;
+          case 'DTR': return Math.hypot(x, y + 7) <= 11.5 || Math.hypot(x, y - 7) <= 11.5;
+          case 'TRAPPING': return Math.hypot(x, y) <= 12;
+          default: return Math.hypot(x, y) <= 8.8;
+        }
+      };
+      let t = 0;
+      while (t < 60 && inside(dx * (t + 0.5), dy * (t + 0.5))) t += 0.5;
+      return t;
+    }
+
+    function drawSymbolShape(it, isSelected) {
+      ctx.save();
+      ctx.translate(it.x, it.y);
+      ctx.shadowColor = "#ffffff";
+      ctx.shadowBlur = 4;
+      ctx.save();
+      ctx.rotate((it.angle || 0) * Math.PI / 180);
+      ctx.strokeStyle = isSelected ? "#2563eb" : "#000000";
+      ctx.fillStyle = "#ffffff";
+      ctx.lineWidth = 2.2;
+      const dot = (x, y, r) => { ctx.beginPath(); ctx.arc(x, y, r, 0, Math.PI * 2); ctx.fill(); ctx.stroke(); };
+      const seg = (x1, y1, x2, y2) => { ctx.beginPath(); ctx.moveTo(x1, y1); ctx.lineTo(x2, y2); ctx.stroke(); };
+      const text = (t, x, y) => { ctx.fillStyle = "#000"; ctx.font = "bold 9px sans-serif"; ctx.fillText(t, x, y); ctx.fillStyle = "#fff"; };
+
+      switch (it.symbol) {
+        case 'SP':
+          dot(0, 0, 8);
+          if (it.isNew) { seg(-5, -5, 5, 5); seg(5, -5, -5, 5); }
+         
+          break;
+        case 'DP': seg(-14, 0, 14, 0); dot(-10, 0, 5); dot(10, 0, 5); break;
+        case 'TRAPPING': seg(-12, 0, 12, 0); seg(0, -12, 0, 12); dot(0, 0, 6); break;
+        case '3POLE': seg(-18, 0, 18, 0); [-16, 0, 16].forEach(x => dot(x, 0, 4.5)); break;
+        case '4POLE':
+          ctx.strokeRect(-14, -14, 28, 28);
+          [[-14, -14], [14, -14], [-14, 14], [14, 14]].forEach(([x, y]) => dot(x, y, 4));
+         
+          break;
+        case 'DTR':
+          ctx.beginPath(); ctx.arc(0, -7, 11, 0, Math.PI * 2); ctx.stroke();
+          ctx.beginPath(); ctx.arc(0, 7, 11, 0, Math.PI * 2); ctx.stroke();
+          text("DTR", 15, 4);
+          break;
+      }
+      ctx.restore();
+      (it.stays || []).forEach(a => {
+        const e = stayEdge(it, a);
+        ctx.save();
+        ctx.rotate(a * Math.PI / 180);
+        ctx.strokeStyle = isSelected ? "#2563eb" : "#000000";
+        ctx.fillStyle = ctx.strokeStyle;
+        ctx.lineWidth = 1.8;
+        ctx.beginPath(); ctx.moveTo(e, 0); ctx.lineTo(e + 24, 0); ctx.stroke();
+        ctx.beginPath(); ctx.moveTo(e + 25, 0); ctx.lineTo(e + 17, -5); ctx.lineTo(e + 17, 5); ctx.closePath(); ctx.fill();
+        ctx.beginPath(); ctx.moveTo(e + 28, -6); ctx.lineTo(e + 28, 6); ctx.stroke();
+        ctx.restore();
+      });
+      // "More line" arrows: the line carries on beyond this pole
+      (it.cont || []).forEach(a => {
+        const e = stayEdge(it, a) + 3, col = isSelected ? "#2563eb" : "#000000";
+        ctx.save();
+        ctx.rotate(a * Math.PI / 180);
+        ctx.lineCap = "round"; ctx.lineJoin = "round";
+        ctx.beginPath(); ctx.moveTo(e, 0); ctx.lineTo(e + 46, 0);
+        ctx.strokeStyle = "#ffffff"; ctx.lineWidth = 7; ctx.stroke();
+        ctx.strokeStyle = col; ctx.lineWidth = 2.5; ctx.stroke();
+        ctx.beginPath(); ctx.moveTo(e + 62, 0); ctx.lineTo(e + 44, -9); ctx.lineTo(e + 49, 0); ctx.lineTo(e + 44, 9); ctx.closePath();
+        ctx.strokeStyle = "#ffffff"; ctx.lineWidth = 3; ctx.stroke();
+        ctx.fillStyle = col; ctx.fill();
+        ctx.restore();
+        const mx = Math.cos(a * Math.PI / 180) * (e + 30), my = Math.sin(a * Math.PI / 180) * (e + 30);
+        ctx.save();
+        ctx.font = "bold 9px sans-serif"; ctx.textAlign = "center"; ctx.lineJoin = "round";
+        ctx.strokeStyle = "#ffffff"; ctx.lineWidth = 3; ctx.fillStyle = "#000000";
+        ctx.strokeText("More Line", mx, my - 9); ctx.fillText("More Line", mx, my - 9);
+        ctx.restore();
+      });
+      ctx.fillStyle = "#000";
+      ctx.textAlign = "center";
+      let y = 29;
+      [tagOf(it), it.kva ? `${it.kva} kVA` : '', it.cons && it.cons.length ? `Con x${it.cons.length}` : ''].filter(Boolean).forEach(t => {
+        ctx.font = "bold 11px sans-serif"; ctx.lineJoin = "round"; ctx.strokeStyle = "#ffffff"; ctx.lineWidth = 3;
+        ctx.strokeText(t, 0, y); ctx.fillStyle = "#000"; ctx.fillText(t, 0, y); y += 12;
+      });
+      if (it.isNew) { ctx.font = "bold 9px sans-serif"; ctx.fillText("NEW", 0, y); y += 12; }
+      if (it.note) { ctx.font = "bold 11px sans-serif"; ctx.fillText(it.note, 0, y); y += 12; }
+      if (it.showLL && it.ll) {
+        ctx.font = "bold 10px sans-serif";
+        ctx.lineJoin = "round"; ctx.strokeStyle = "#ffffff"; ctx.lineWidth = 3;
+        ctx.strokeText(llText(it.ll), 0, y); ctx.fillText(llText(it.ll), 0, y);
+      }
+      if (it.isStart) {
+        ctx.shadowBlur = 0;
+        ctx.fillStyle = "#000"; ctx.fillRect(-22, -64, 44, 15);
+        ctx.fillStyle = "#fff"; ctx.font = "bold 10px sans-serif"; ctx.fillText("START", 0, -53);
+      }
+      ctx.restore();
+    }
+
+    function redrawCanvas() {
+      ctx.clearRect(0, 0, canvas.width, canvas.height);
+      markStarts();
+      drawHeader();
+      drawItems();
+      updateSummaryLive();
+      scheduleDraft();
+    }
+
+    function drawHeader() {
+      ctx.save();
+      ctx.fillStyle = "#000";
+      ctx.font = "bold 12px sans-serif";
+      ctx.shadowColor = "#ffffff";
+      ctx.shadowBlur = 4;
+      const feeder = document.getElementById('surveyFeeder').value || "Feeder";
+      ctx.fillText(`${feeder} (${document.getElementById('surveyLineType').value}) | Disha: ${compassDirText} (${compassHeading}°)`, 10, 18);
+      ctx.fillText(modeName(), 10, 35);
+      ctx.restore();
+    }
+
+    function drawItems() {
+      items.forEach(it => {
+        if (it.type !== 'LINE') return;
+        if (it.a) { it.x1 = it.a.x; it.y1 = it.a.y; it.x2 = it.b.x; it.y2 = it.b.y; }
+        ctx.save();
+        ctx.lineCap = "round";
+        const col = GRP_COL[it.grp || 0] || "#000000";
+        (it.special ? [["#ffffff", 10, []], [col, 5, [0.1, it.isNew ? 12 : 7]]] : [["#ffffff", 7, []], [col, 3, it.isNew ? [9, 7] : []]]).forEach(([colour, width, dash]) => {
+          ctx.setLineDash(dash);
+          ctx.beginPath(); ctx.moveTo(it.x1, it.y1); ctx.lineTo(it.x2, it.y2);
+          ctx.strokeStyle = colour; ctx.lineWidth = width; ctx.stroke();
+        });
+        ctx.setLineDash([]);
+        const len = Math.hypot(it.x2 - it.x1, it.y2 - it.y1);
+        if (len > 34 && !it.noArrow) {
+          ctx.save();
+          ctx.translate(it.x1 + (it.x2 - it.x1) * 0.72, it.y1 + (it.y2 - it.y1) * 0.72);
+          ctx.rotate(Math.atan2(it.y2 - it.y1, it.x2 - it.x1));
+          ctx.beginPath(); ctx.moveTo(9, 0); ctx.lineTo(-7, -8); ctx.lineTo(-3, 0); ctx.lineTo(-7, 8); ctx.closePath();
+          ctx.strokeStyle = "#ffffff"; ctx.lineWidth = 3; ctx.stroke();
+          ctx.fillStyle = col; ctx.fill();
+          ctx.restore();
+        }
+        if (it.special && it.tag) {
+          ctx.save();
+          ctx.translate((it.x1 + it.x2) / 2, (it.y1 + it.y2) / 2);
+          let tn = Math.atan2(it.y2 - it.y1, it.x2 - it.x1);
+          if (tn > Math.PI / 2) tn -= Math.PI;
+          if (tn < -Math.PI / 2) tn += Math.PI;
+          ctx.rotate(tn);
+          ctx.font = "bold 12px sans-serif"; ctx.textAlign = "center";
+          const tw = ctx.measureText(it.tag).width, by = it.wireDetail ? 24 : 13;
+          ctx.fillStyle = "#ffffff"; ctx.fillRect(-tw / 2 - 5, by, tw + 10, 18);
+          ctx.strokeStyle = "#000000"; ctx.lineWidth = 1.5; ctx.strokeRect(-tw / 2 - 5, by, tw + 10, 18);
+          ctx.fillStyle = "#000000"; ctx.fillText(it.tag, 0, by + 13);
+          ctx.restore();
+        }
+        const lab = it.span ? (it.wire ? `${it.span} ${it.wire}` : it.span) : (it.wire || '');
+        if (lab) {
+          let turn = Math.atan2(it.y2 - it.y1, it.x2 - it.x1);
+          if (turn > Math.PI / 2) turn -= Math.PI;
+          if (turn < -Math.PI / 2) turn += Math.PI;
+          ctx.translate((it.x1 + it.x2) / 2, (it.y1 + it.y2) / 2);
+          ctx.rotate(turn);
+          ctx.font = "bold 13px sans-serif";
+          ctx.textAlign = "center";
+          ctx.lineJoin = "round";
+          ctx.strokeStyle = "#ffffff"; ctx.lineWidth = 4; ctx.strokeText(lab, 0, -7);
+          ctx.fillStyle = "#000000"; ctx.fillText(lab, 0, -7);
+          if (it.wireDetail) {
+            ctx.font = "bold 10px sans-serif";
+            ctx.lineWidth = 3; ctx.strokeText(it.wireDetail, 0, 13);
+            ctx.fillText(it.wireDetail, 0, 13);
+          }
+        }
+        ctx.restore();
+      });
+
+      items.forEach((it, idx) => {
+        const isSel = idx === selectedIndex;
+        if (it.type === 'SYMBOL') {
+          drawSymbolShape(it, isSel);
+        }
+        else if (it.type === 'TEXT') {
+          ctx.save();
+          ctx.translate(it.x, it.y);
+          ctx.rotate((it.angle || 0) * Math.PI / 180);
+          ctx.font = "bold 13px sans-serif";
+          ctx.lineJoin = "round";
+          ctx.strokeStyle = "#ffffff"; ctx.lineWidth = 4; ctx.strokeText(it.text, 0, 0);
+          ctx.fillStyle = "#000000"; ctx.fillText(it.text, 0, 0);
+          ctx.restore();
+        }
+      });
+    }
+
+    /* =========================================================================
+       MOBILE COMPASS (Purbo / Paschim / Uttar / Dakshin)
+    ========================================================================= */
+    function getIndianDirection(deg) {
+      if (deg >= 337.5 || deg < 22.5) return "Uttar (N)";
+      if (deg >= 22.5 && deg < 67.5) return "Uttar-Purbo (NE)";
+      if (deg >= 67.5 && deg < 112.5) return "Purbo (E)";
+      if (deg >= 112.5 && deg < 157.5) return "Dakshin-Purbo (SE)";
+      if (deg >= 157.5 && deg < 202.5) return "Dakshin (S)";
+      if (deg >= 202.5 && deg < 247.5) return "Dakshin-Paschim (SW)";
+      if (deg >= 247.5 && deg < 292.5) return "Paschim (W)";
+      return "Uttar-Paschim (NW)";
+    }
+
+    let hasAbsoluteCompass = false, compassOn = false, lastCompassDraw = 0;
+    function handleOrientation(e) {
+      if (e.type === 'deviceorientationabsolute' && e.alpha !== null) hasAbsoluteCompass = true;
+      else if (hasAbsoluteCompass) return;
+      let heading = e.webkitCompassHeading || (e.alpha !== null ? 360 - e.alpha : null);
+      if (heading === null) return;
+      const h = Math.round(heading % 360), now = Date.now();
+      if (h === compassHeading || now - lastCompassDraw < 150) return;
+      lastCompassDraw = now;
+      compassHeading = h;
+      compassDirText = getIndianDirection(h);
+      document.getElementById('compassBadge').innerHTML = `${compassDirText}<br><span id="compassDeg">${h}°</span>`;
+      redrawCanvas();
+    }
+    function listenCompass() {
+      compassOn = true;
+      window.addEventListener('deviceorientationabsolute', handleOrientation, true);
+      window.addEventListener('deviceorientation', handleOrientation, true);
+    }
+    function startCompass(fromButton) {
+      const DO = window.DeviceOrientationEvent;
+      listenCompass();
+      if (DO && typeof DO.requestPermission === 'function') {
+        return DO.requestPermission().then(res => {
+          if (fromButton) alert(res === 'granted' ? "Compass ON hai. Phone ghumane par disha badlegi." : "Compass ki permission nahi mili.");
+          return res === 'granted';
+        }).catch(() => false);
+      }
+      if (fromButton) alert("Compass ON hai. Phone ghumane par disha badlegi.");
+      return Promise.resolve(true);
+    }
+    function enableMobileCompass() { startCompass(true); }
+    // Compass starts on its own. iPhone asks for permission only after a first touch.
+    function autoCompass() {
+      startCompass(false).then(ok => {
+        if (ok) return;
+        const once = () => { document.removeEventListener('click', once, true); startCompass(false); };
+        document.addEventListener('click', once, true);
+      });
+    }
+
+    /* =========================================================================
+       EXPORT / ATTACH / SAVE SURVEY DRAWING
+    ========================================================================= */
+    // Save / print the WHOLE drawing, including parts outside the screen
+    function loadTile(url) {
+      return new Promise(resolve => {
+        const img = new Image();
+        const timer = setTimeout(() => resolve(null), 8000);
+        img.crossOrigin = 'anonymous';
+        img.onload = () => { clearTimeout(timer); resolve(img); };
+        img.onerror = () => { clearTimeout(timer); resolve(null); };
+        img.src = url;
+      });
+    }
+
+    // Draw map tiles under the drawing. tx,ty = where drawing point (0,0) sits; k = drawing px per screen px
+    async function drawMapBehind(tctx, W, H, tx, ty, k) {
+      const zoom = leafletMap.getZoom();
+      const tz = Math.max(3, Math.min(20, Math.round(zoom + Math.log2(k))));
+      const f = Math.pow(2, tz - zoom) / k;   // map px per drawing px
+      const o = leafletMap.project(leafletMap.containerPointToLatLng([0, 0]), tz);
+      const jobs = [];
+      for (let i = Math.floor((o.x - tx * f) / 256); i <= Math.floor((o.x + (W - tx) * f) / 256); i++) {
+        for (let j = Math.floor((o.y - ty * f) / 256); j <= Math.floor((o.y + (H - ty) * f) / 256); j++) {
+          if (jobs.length >= 300) break;
+          const url = tileUrl(mapType).replace('{x}', i).replace('{y}', j).replace('{z}', tz);
+          jobs.push(loadTile(url).then(img => ({ img, i, j })));
+        }
+      }
+      const tiles = await Promise.all(jobs);
+      tiles.forEach(({ img, i, j }) => {
+        if (img) tctx.drawImage(img, tx + (i * 256 - o.x) / f, ty + (j * 256 - o.y) / f, 256 / f + 0.5, 256 / f + 0.5);
+      });
+      return tiles.every(t => t.img);
+    }
+
+    async function exportCanvasWhiteBG() {
+      markStarts();
+      const xs = [], ys = [];
+      items.forEach(it => {
+        if (it.type === 'LINE') {
+          if (it.a) { it.x1 = it.a.x; it.y1 = it.a.y; it.x2 = it.b.x; it.y2 = it.b.y; }
+          xs.push(it.x1, it.x2); ys.push(it.y1, it.y2);
+        } else { xs.push(it.x); ys.push(it.y); }
+      });
+      if (!xs.length) { xs.push(0); ys.push(0); }
+      const extent = Math.max(Math.max(...xs) - Math.min(...xs), Math.max(...ys) - Math.min(...ys), 1);
+
+      // Same size on paper whatever the map zoom; very long lines are shrunk to fit
+      const onMap = items.every(it => it.ll || it.ll1 || it.a);
+      const zoomFix = onMap && leafletMap && items.length ? Math.pow(2, 18 - leafletMap.getZoom()) : 1;
+      // Keep the shortest span long enough to see
+      const lens = items.filter(it => it.type === 'LINE').map(it => Math.hypot(it.x2 - it.x1, it.y2 - it.y1)).filter(l => l > 1);
+      const short = lens.length ? Math.min(...lens) : extent;
+      const k = Math.min(zoomFix, Math.max(1100 / extent, Math.min(45 / short, 1600 / extent)));
+
+      const place = it => it.type === 'LINE'
+        ? Object.assign({}, it, { a: null, b: null, x1: it.x1 * k, y1: it.y1 * k, x2: it.x2 * k, y2: it.y2 * k })
+        : Object.assign({}, it, { x: it.x * k, y: it.y * k });
+      const copy = items.map(place);
+
+      // Room needed around the drawing
+      const pad = 70, top = 48;
+      let minX = Math.min(...xs) * k, maxX = Math.max(...xs) * k;
+      const minY = Math.min(...ys) * k, maxY = Math.max(...ys) * k;
+      ctx.font = "bold 13px sans-serif";
+      copy.forEach(it => { if (it.type === 'TEXT') { const w = ctx.measureText(it.text).width; minX = Math.min(minX, it.x - w); maxX = Math.max(maxX, it.x + w); } });
+      // Page shape: landscape for a wide line, portrait for a tall one
+      let W = Math.max(maxX - minX + pad * 2, 460), H = maxY - minY + pad * 2 + top;
+      const shape = W >= H ? 1.65 : 0.75;
+      if (W / H < shape) W = H * shape; else H = W / shape;
+
+      const temp = document.createElement('canvas');
+      temp.width = Math.ceil(W * 2);
+      temp.height = Math.ceil(H * 2);
+      const tctx = temp.getContext('2d');
+      tctx.scale(2, 2);
+      tctx.fillStyle = "#ffffff";
+      tctx.fillRect(0, 0, W, H);
+
+      const tx = (W - (maxX - minX)) / 2 - minX;
+      const ty = top + (H - top - (maxY - minY)) / 2 - minY;
+      const withMap = onMap && leafletMap && items.length > 0 && el('printMap').checked;
+      if (withMap) {
+        tctx.globalAlpha = 0.8;
+        const complete = await drawMapBehind(tctx, W, H, tx, ty, k);
+        tctx.globalAlpha = 1;
+        if (!complete) alert("Map poora load nahi hua. Internet check karke dobara Save / Print karein.");
+      }
+
+      const screenCtx = ctx, screenItems = items, sel = selectedIndex;
+      ctx = tctx; items = copy; selectedIndex = -1;
+      try {
+        ctx.fillStyle = "#ffffff";
+        ctx.fillRect(0, 0, W, 46);
+        drawHeader();
+        if (withMap) { ctx.textAlign = "right"; ctx.fillStyle = "#000"; ctx.font = "11px sans-serif"; ctx.fillText("Map data: Google", W - 6, H - 6); ctx.textAlign = "left"; }
+        tctx.translate(tx, ty);
+        drawItems();
+      } finally {
+        ctx = screenCtx; items = screenItems; selectedIndex = sel;
+      }
+      return temp.toDataURL('image/jpeg', 0.9);
+    }
+
+    async function attachDrawingToMaint() {
+      attachedDrawingBase64 = await exportCanvasWhiteBG();
+      attachedSummary = getSummary();
+      const prev = document.getElementById('attachedDrawingPreview');
+      prev.src = attachedDrawingBase64;
+      prev.style.display = 'block';
+      document.getElementById('removeDrawBtn').classList.remove('hidden');
+      alert("Drawing Maintenance Report mein attach ho gayi hai!");
+      switchMainTab('maintenanceSection', document.getElementById('tabMaintBtn'));
+    }
+
+    // ---- Drawing kept on the phone until it is cleared; saved drawings can be reopened ----
+    let draftReady = false, draftTimer = null, lastDraft = '', currentRecordId = null;
+    function serializeItems(list) {
+      const idx = new Map(list.map((it, i) => [it, i]));
+      return list.map(it => {
+        const o = {};
+        for (const k in it) if (!['x', 'y', 'x1', 'y1', 'x2', 'y2', 'a', 'b', 'll'].includes(k)) o[k] = it[k];
+        if (it.ll) o.ll = [it.ll.lat, it.ll.lng];
+        if (it.type === 'LINE') { o.a = idx.get(it.a); o.b = idx.get(it.b); }
+        return o;
+      });
+    }
+    function buildItems(arr) {
+      const out = arr.map(o => { const it = Object.assign({}, o); if (o.ll) it.ll = L.latLng(o.ll[0], o.ll[1]); return it; });
+      out.forEach(it => { if (it.type === 'LINE') { it.a = out[it.a]; it.b = out[it.b]; } });
+      return out.filter(it => it.type !== 'LINE' || (it.a && it.b));
+    }
+    function draftObject() {
+      const c = leafletMap ? leafletMap.getCenter() : null;
+      return {
+        items: serializeItems(items), last: items.indexOf(lastPole),
+        feeder: el('surveyFeeder').value, lineType: el('surveyLineType').value,
+        mode: Number(el('surveyMode').value) || 0, modeName: modeName(), grp: currentGrp, sumText: el('sumText').value,
+        view: c ? { lat: c.lat, lng: c.lng, zoom: leafletMap.getZoom() } : null, recordId: currentRecordId
+      };
+    }
+    function scheduleDraft() {
+      if (!draftReady) return;
+      clearTimeout(draftTimer);
+      draftTimer = setTimeout(saveDraft, 800);
+    }
+    async function saveDraft() {
+      if (!draftReady) return;
+      try {
+        const d = draftObject(), str = JSON.stringify(d);
+        if (str === lastDraft) return;
+        lastDraft = str;
+        await putStorage('wbsedcl_survey_draft', d);
+      } catch (e) {}
+    }
+    function updateEditTag() {
+      const b = el('editTag');
+      if (!b) return;
+      b.style.display = currentRecordId ? 'block' : 'none';
+      b.textContent = currentRecordId ? 'Saved drawing khuli hai. Save dabane par wahi record update ho sakta hai (ya naya record bhi ban sakta hai).' : '';
+    }
+    function applySurveyData(d, fit, recordId) {
+      el('surveyFeeder').value = d.feeder || '';
+      const lt = el('surveyLineType');
+      if ([...lt.options].some(o => o.value === d.lineType)) lt.value = d.lineType;
+      refreshModeLabels();
+      const m = el('surveyMode');
+      if (m.options[d.mode]) m.value = String(d.mode);
+      el('sumText').value = d.sumText || '';
+      items = buildItems(d.items || []);
+      lastPole = items[d.last] || null;
+      selectedIndex = items.indexOf(lastPole);
+      history_ = []; stayFor = null; movingItem = null;
+      setGrp(d.grp || 0);
+      currentRecordId = recordId !== undefined ? recordId : (d.recordId || null);
+      updateEditTag();
+      if (leafletMap) {
+        const pts = items.filter(i => i.ll).map(i => i.ll);
+        if (fit && pts.length) { leafletMap.invalidateSize(); leafletMap.fitBounds(L.latLngBounds(pts), { padding: [30, 30], maxZoom: 18, animate: false }); }
+        else if (d.view) leafletMap.setView([d.view.lat, d.view.lng], d.view.zoom, { animate: false });
+      }
+      showHint();
+      syncToMap();
+    }
+    async function restoreDraft() {
+      try {
+        const d = await safeGetStorage('wbsedcl_survey_draft');
+        if (d && !Array.isArray(d) && d.items && d.items.length) applySurveyData(d, false);
+      } catch (e) {}
+      draftReady = true;
+    }
+
+    async function saveSurveyOnly() {
+      let overwrite = false;
+      if (currentRecordId) overwrite = confirm("Ye saved drawing khuli hai.\n\nOK = isi saved drawing ko update karein\nCancel = naye record ke roop mein save karein");
+      const imgData = await exportCanvasWhiteBG();
+      const rec = {
+        date: new Date().toLocaleString('en-IN'),
+        feeder: el('surveyFeeder').value || "New Feeder",
+        lineType: el('surveyLineType').value,
+        img: imgData,
+        summary: getSummary(),
+        data: draftObject()
+      };
+      const newId = Date.now();
+      let usedId = newId;
+      const ok = await updateStorage('wbsedcl_survey_records', l => {
+        const i = overwrite ? l.findIndex(x => x.id === currentRecordId) : -1;
+        if (i >= 0) { usedId = currentRecordId; l[i] = Object.assign({}, rec, { id: currentRecordId }); }
+        else l.unshift(Object.assign({ id: newId }, rec));
+      });
+      if (!ok) return;
+      currentRecordId = usedId;
+      updateEditTag();
+      scheduleDraft();
+      renderSavedSurveys();
+      alert(usedId === newId ? "Survey Drawing Saved!" : "Saved drawing update ho gayi!");
+    }
+
+    async function renderSavedSurveys() {
+      const list = await safeGetStorage('wbsedcl_survey_records');
+      const container = document.getElementById('savedSurveyList');
+      if (!list.length) {
+        container.innerHTML = `<p style="font-size:0.85rem; color:#64748b;">No Records Found......</p>`;
+        return;
+      }
+      container.innerHTML = list.map((item, idx) => `
+        <div class="saved-item">
+          <div class="saved-meta">
+            <strong>${esc(item.feeder)} (${esc(item.lineType)})</strong><br>${esc(item.date)}
+          </div>
+          <div class="btn-group">
+            ${item.data ? `<button type="button" class="btn btn-primary btn-sm" onclick="openSavedSurvey(${idx})">Open / Edit</button>` : ''}
+            <button type="button" class="btn btn-dark btn-sm" onclick="printSavedSurvey(${idx})">Print</button>
+            <button type="button" class="btn btn-danger btn-sm" onclick="deleteSavedSurvey(${idx})">Delete</button>
+          </div>
+        </div>
+      `).join('');
+    }
+
+    async function openSavedSurvey(idx) {
+      const list = await safeGetStorage('wbsedcl_survey_records'), rec = list[idx];
+      if (!rec || !rec.data) { alert("Ye purani drawing hai, sirf print ho sakti hai."); return; }
+      if (items.length && !confirm("Abhi map par jo drawing hai wo hat jayegi. Agar usey save nahi kiya to pehle Save karein.\n\nSaved drawing kholein?")) return;
+      applySurveyData(rec.data, true, rec.id);
+      el('leafletMap').scrollIntoView({ behavior: 'smooth', block: 'center' });
+    }
+
+    /* ---- Big drawings: split over A4 pages with join marks ---- */
+    const TM = 30, TOV = 60, TPAD = 70;   // page margin, overlap between pages, space round the drawing (px at 96 dpi)
+    function busy(msg) {
+      let b = document.getElementById('busyBox');
+      if (!msg) { if (b) b.remove(); return; }
+      if (!b) {
+        b = document.createElement('div'); b.id = 'busyBox';
+        b.style.cssText = 'position:fixed;left:50%;top:40%;transform:translateX(-50%);background:#0f172a;color:#fff;padding:14px 20px;border-radius:10px;font-weight:700;z-index:9999;text-align:center;';
+        document.body.appendChild(b);
+      }
+      b.textContent = msg;
+    }
+    function planPrint(list, perPage) {
+      const c = copyItems(list), poles = c.filter(i => i.type !== 'LINE' && i.ll);
+      if (!poles.length) return null;
+      poles.forEach(p => { const q = L.CRS.EPSG3857.latLngToPoint(L.latLng(p.ll), 18); p.bx = q.x; p.by = q.y; });
+      let minX = Infinity, minY = Infinity, maxX = -Infinity, maxY = -Infinity;
+      poles.forEach(p => { minX = Math.min(minX, p.bx); maxX = Math.max(maxX, p.bx); minY = Math.min(minY, p.by); maxY = Math.max(maxY, p.by); });
+      const spanX = maxX - minX, spanY = maxY - minY;
+      const lens = c.filter(l => l.type === 'LINE' && l.a && l.b && l.a.bx !== undefined && l.b.bx !== undefined)
+        .map(l => Math.hypot(l.a.bx - l.b.bx, l.a.by - l.b.by)).filter(v => v > 6).sort((a, b) => a - b);
+      const q = lens.length ? lens[Math.floor(lens.length * 0.1)] : 100;
+      const land = spanX >= spanY, PW = land ? 1123 : 794, PH = land ? 794 : 1123, IW = PW - 2 * TM, IH = PH - 2 * TM;
+      const med = lens.length ? lens[Math.floor(lens.length / 2)] : 100;
+      let kt, Z, autoPer = 0;
+      if (perPage === 'auto') {
+        // Measure every label and pick the scale at which almost all of them fit between poles
+        Z = 0.8;
+        const m = document.createElement('canvas').getContext('2d');
+        const wOf = (t, f) => { m.font = f; return m.measureText(String(t)).width; };
+        const poleW = it => Math.max(30, it.note ? wOf(it.note, 'bold 11px sans-serif') : 0, tagOf(it) ? wOf(tagOf(it), 'bold 11px sans-serif') : 0,
+          it.kva ? wOf(it.kva + ' kVA', 'bold 11px sans-serif') : 0, it.showLL && it.ll ? wOf(llText(it.ll), 'bold 10px sans-serif') : 0);
+        const ratios = [];
+        c.forEach(l => {
+          if (l.type !== 'LINE' || !l.a || !l.b || l.a.bx === undefined || l.b.bx === undefined) return;
+          const len = Math.hypot(l.a.bx - l.b.bx, l.a.by - l.b.by);
+          if (len < 2) return;
+          const lab = l.span ? (l.wire ? l.span + ' ' + l.wire : l.span) : (l.wire || '');
+          const need = Math.max(36, lab ? wOf(lab, 'bold 13px sans-serif') + 12 : 0, l.wireDetail ? wOf(l.wireDetail, 'bold 10px sans-serif') + 10 : 0,
+            l.special && l.tag ? wOf(l.tag, 'bold 12px sans-serif') + 16 : 0, (poleW(l.a) + poleW(l.b)) / 2 + 16);
+          ratios.push(need / len);
+        });
+        ratios.sort((a, b) => a - b);
+        const r = ratios.length ? ratios[Math.min(ratios.length - 1, Math.floor(ratios.length * 0.95))] : 1;
+        kt = Math.max(0.15, Math.min(4, Z * r * 1.1));
+        autoPer = Math.max(1, Math.round(IW / (med * kt)));
+      } else {
+        const spacing = IW / perPage;
+        kt = spacing / med; Z = Math.max(0.6, Math.min(1, spacing / 75));
+      }
+      const Wd = spanX * kt + 2 * TPAD, Hd = spanY * kt + 2 * TPAD, stepX = IW - TOV, stepY = IH - TOV;
+      const cols = Wd <= IW ? 1 : Math.ceil((Wd - TOV) / stepX), rows = Hd <= IH ? 1 : Math.ceil((Hd - TOV) / stepY);
+      return { autoPer, Z, norm: false, c, minX, minY, land, PW, PH, IW, IH, kt, Wd, Hd, stepX, stepY, cols, rows };
+    }
+    async function tilesBehind(t, P, ox, oy, cache) {
+      const k = P.kt, tz = Math.max(3, Math.min(20, Math.round(18 + Math.log2(k)))), f = Math.pow(2, tz - 18);
+      const g = (d, min) => ((d - TPAD) / k + min) * f;
+      const i0 = Math.floor(g(ox, P.minX) / 256), i1 = Math.floor(g(ox + P.IW, P.minX) / 256);
+      const j0 = Math.floor(g(oy, P.minY) / 256), j1 = Math.floor(g(oy + P.IH, P.minY) / 256);
+      if ((i1 - i0 + 1) * (j1 - j0 + 1) > 80) return true;
+      const jobs = [];
+      for (let i = i0; i <= i1; i++) for (let j = j0; j <= j1; j++) {
+        const url = tileUrl(mapType).replace('{x}', i).replace('{y}', j).replace('{z}', tz);
+        if (!cache.has(url)) cache.set(url, loadTile(url));
+        jobs.push(cache.get(url).then(img => ({ img, i, j })));
+      }
+      const tiles = await Promise.all(jobs), size = 256 * k / f;
+      tiles.forEach(({ img, i, j }) => { if (img) t.drawImage(img, (i * 256 / f - P.minX) * k + TPAD, (j * 256 / f - P.minY) * k + TPAD, size + 0.5, size + 0.5); });
+      return tiles.every(x => x.img);
+    }
+    async function renderTilePage(P, placed, r, c, n, N, pageNo, meta, ratio, withMap, cache) {
+      const cv = document.createElement('canvas');
+      cv.width = Math.round(P.PW * ratio); cv.height = Math.round(P.PH * ratio);
+      const t = cv.getContext('2d');
+      t.scale(ratio, ratio);
+      t.fillStyle = '#ffffff'; t.fillRect(0, 0, P.PW, P.PH);
+      const ox = c * P.stepX, oy = r * P.stepY, M = 120;
+      const vis = placed.filter(it => {
+        const z = P.Z, x0 = (it.type === 'LINE' ? Math.min(it.x1, it.x2) : it.x) * z, x1 = (it.type === 'LINE' ? Math.max(it.x1, it.x2) : it.x) * z;
+        const y0 = (it.type === 'LINE' ? Math.min(it.y1, it.y2) : it.y) * z, y1 = (it.type === 'LINE' ? Math.max(it.y1, it.y2) : it.y) * z;
+        return x1 >= ox - M && x0 <= ox + P.IW + M && y1 >= oy - M && y0 <= oy + P.IH + M;
+      });
+      t.save();
+      t.beginPath(); t.rect(TM, TM, P.IW, P.IH); t.clip();
+      t.translate(TM - ox, TM - oy);
+      let complete = true;
+      if (withMap) { t.globalAlpha = 0.8; complete = await tilesBehind(t, P, ox, oy, cache); t.globalAlpha = 1; }
+      t.scale(P.Z, P.Z);
+      const sc = ctx, si = items, sel = selectedIndex;
+      ctx = t; items = vis; selectedIndex = -1;
+      try { drawItems(); } finally { ctx = sc; items = si; selectedIndex = sel; }
+      t.restore();
+
+      // header, footer and join marks (light grey)
+      const nums = (rr, cc) => (rr < 0 || cc < 0 || rr >= P.rows || cc >= P.cols) ? null : pageNo[rr][cc];
+      t.fillStyle = '#444'; t.strokeStyle = '#777'; t.lineWidth = 1; t.font = 'bold 10px sans-serif';
+      t.textAlign = 'left'; t.fillText(`${meta.feeder || ''} (${meta.lineType || ''}) | ${meta.mode || ''}`, TM, 14);
+      t.textAlign = 'right'; t.fillText(`Page ${n}/${N}   Row ${r + 1} Col ${c + 1}   N \u2191`, P.PW - TM, 14);
+      t.font = '9px sans-serif'; t.textAlign = 'left'; t.fillText(FOOTER_SIGNATURE, TM, P.PH - 6);
+      t.textAlign = 'right'; t.fillText('Jodne ke liye dashed line aur + nishan milayein', P.PW - TM, P.PH - 6);
+      t.font = 'bold 10px sans-serif';
+      const dash = (x1, y1, x2, y2) => { t.beginPath(); t.setLineDash([6, 5]); t.moveTo(x1, y1); t.lineTo(x2, y2); t.stroke(); t.setLineDash([]); };
+      const plus = (x, y) => { t.beginPath(); t.moveTo(x - 7, y); t.lineTo(x + 7, y); t.moveTo(x, y - 7); t.lineTo(x, y + 7); t.stroke(); };
+      [['L', r, c - 1], ['R', r, c + 1]].forEach(([sd, rr, cc]) => {
+        const no = nums(rr, cc); if (!no) return;
+        const x = sd === 'L' ? TM + TOV / 2 : TM + P.IW - TOV / 2;
+        t.fillStyle = 'rgba(0,0,0,0.05)'; t.fillRect(sd === 'L' ? TM : TM + P.IW - TOV, TM, TOV, P.IH);
+        t.fillStyle = '#444';
+        dash(x, TM, x, TM + P.IH);
+        [0.2, 0.5, 0.8].forEach(f => plus(x, TM + P.IH * f));
+        t.textAlign = 'center';
+        t.fillText(`${sd === 'L' ? '\u2190' : '\u2192'} Page ${no}`, x, TM - 4);
+        t.fillText(`${sd === 'L' ? '\u2190' : '\u2192'} Page ${no}`, x, P.PH - TM + 13);
+      });
+      [['U', r - 1, c], ['D', r + 1, c]].forEach(([sd, rr, cc]) => {
+        const no = nums(rr, cc); if (!no) return;
+        const y = sd === 'U' ? TM + TOV / 2 : TM + P.IH - TOV / 2;
+        t.fillStyle = 'rgba(0,0,0,0.05)'; t.fillRect(TM, sd === 'U' ? TM : TM + P.IH - TOV, P.IW, TOV);
+        t.fillStyle = '#444';
+        dash(TM, y, TM + P.IW, y);
+        [0.2, 0.5, 0.8].forEach(f => plus(TM + P.IW * f, y));
+        const txt = `${sd === 'U' ? '\u2191' : '\u2193'} Page ${no}`;
+        t.textAlign = 'left'; t.fillText(txt, TM + 4, y - 4);
+        t.textAlign = 'right'; t.fillText(txt, TM + P.IW - 4, y - 4);
+      });
+      return { url: cv.toDataURL('image/jpeg', 0.88), complete };
+    }
+    function renderOverview(P, placed, pageNo, meta, N) {
+      const cv = document.createElement('canvas');
+      cv.width = P.PW * 2; cv.height = P.PH * 2;
+      const t = cv.getContext('2d');
+      t.scale(2, 2);
+      t.fillStyle = '#fff'; t.fillRect(0, 0, P.PW, P.PH);
+      t.fillStyle = '#000'; t.font = 'bold 16px sans-serif'; t.textAlign = 'left';
+      t.fillText(`JOD NAKSHA - ${meta.feeder || ''} (${meta.lineType || ''})`, TM, 30);
+      t.font = '11px sans-serif';
+      t.fillText(`Drawing ${N} A4 pages mein hai. Pages upar se neeche, left se right ginein. Har page ke kinare par 16 mm ka hissa dusre page ke saath common hai.`, TM, 48);
+      t.fillText(`Print scale: seedhi line mein ek page par lagbhag ${printSpan === 'auto' ? P.autoPer : printSpan} pole${printSpan === 'auto' ? ' (auto)' : ''}. Drawing jaisi banayi gayi waisi hi hai.`, TM, 76);
+      t.fillText('Pages jodne ke liye: kinare ki dashed line aur + nishan dono page par milayein. Page par likha "Page n" bata deta hai agla page kaunsa hai.', TM, 62);
+      const aw = P.IW, ah = P.IH - 80, s = Math.min(aw / P.Wd, ah / P.Hd), X0 = TM + (aw - P.Wd * s) / 2, Y0 = TM + 70;
+      t.save();
+      t.translate(X0, Y0); t.scale(s * P.Z, s * P.Z);
+      t.lineCap = 'round';
+      placed.forEach(it => {
+        if (it.type === 'LINE') { t.strokeStyle = GRP_COL[it.grp || 0] || '#000'; t.lineWidth = (it.special ? 3 : 1.4) / Math.max(s, 0.02) * Math.min(1, Math.max(s, 0.3)); t.beginPath(); t.moveTo(it.x1, it.y1); t.lineTo(it.x2, it.y2); t.stroke(); }
+      });
+      t.fillStyle = '#000';
+      const d = 2.2 / Math.max(s, 0.02);
+      placed.forEach(it => { if (it.type === 'SYMBOL') t.fillRect(it.x - d / 2, it.y - d / 2, d, d); });
+      t.restore();
+      t.strokeStyle = '#666'; t.lineWidth = 0.8;
+      for (let r = 0; r < P.rows; r++) for (let c = 0; c < P.cols; c++) {
+        const x = X0 + c * P.stepX * s, y = Y0 + r * P.stepY * s, w = P.IW * s, h = P.IH * s, no = pageNo[r][c];
+        t.strokeRect(x, y, w, h);
+        if (!no) continue;
+        const big = Math.min(w, h) >= 24;
+        if (big || no % 10 === 0) {
+          t.fillStyle = big ? 'rgba(0,0,0,0.3)' : '#000';
+          t.font = `bold ${big ? Math.min(40, Math.min(w, h) / 2.5) : 9}px sans-serif`;
+          t.textAlign = 'center';
+          t.fillText(String(no), x + w / 2, big ? y + h / 2 + 8 : y - 3);
+        }
+      }
+      return cv.toDataURL('image/jpeg', 0.9);
+    }
+    async function printTiled(P, meta, sumHtml) {
+      const k = P.kt, X = v => ((v - P.minX) * k + TPAD) / P.Z, Y = v => ((v - P.minY) * k + TPAD) / P.Z;
+      const placed = P.c.filter(it => it.type === 'LINE' ? (it.a && it.b && it.a.bx !== undefined && it.b.bx !== undefined) : it.bx !== undefined)
+        .map(it => it.type === 'LINE'
+          ? Object.assign({}, it, { a: null, b: null, x1: X(it.a.bx), y1: Y(it.a.by), x2: X(it.b.bx), y2: Y(it.b.by) })
+          : Object.assign({}, it, { x: X(it.bx), y: Y(it.by) }));
+      // pages that hold nothing are left out
+      const pageNo = [], order = [];
+      let N = 0;
+      for (let r = 0; r < P.rows; r++) {
+        pageNo[r] = [];
+        for (let c = 0; c < P.cols; c++) {
+          const ox = c * P.stepX, oy = r * P.stepY, M = 120;
+          const has = placed.some(it => {
+            const z = P.Z, x0 = (it.type === 'LINE' ? Math.min(it.x1, it.x2) : it.x) * z, x1 = (it.type === 'LINE' ? Math.max(it.x1, it.x2) : it.x) * z;
+            const y0 = (it.type === 'LINE' ? Math.min(it.y1, it.y2) : it.y) * z, y1 = (it.type === 'LINE' ? Math.max(it.y1, it.y2) : it.y) * z;
+            return x1 >= ox - M && x0 <= ox + P.IW + M && y1 >= oy - M && y0 <= oy + P.IH + M;
+          });
+          pageNo[r][c] = has ? ++N : 0;
+          if (has) order.push([r, c, N]);
+        }
+      }
+      const ratio = N <= 12 ? 2 : N <= 40 ? 1.5 : 1.2, withMap = N <= 12 && el('printMap').checked, cache = new Map();
+      let complete = true;
+      const imgs = N > 1 ? [renderOverview(P, placed, pageNo, meta, N)] : [];
+      for (const [r, c, n] of order) {
+        busy(`Page ${n}/${N} ban raha hai...`);
+        await new Promise(res => setTimeout(res, 20));
+        const out = await renderTilePage(P, placed, r, c, n, N, pageNo, meta, ratio, withMap, cache);
+        imgs.push(out.url); complete = complete && out.complete;
+      }
+      cache.clear();
+      busy();
+      if (!complete) alert("Map kuch jagah poora load nahi hua. Internet check karke dobara print karein.");
+      document.getElementById('printArea').innerHTML = imgs.map(u => `<div class="tile-page"><img src="${u}"></div>`).join('') +
+        (sumHtml ? `<div class="tile-sum"><div class="print-header"><h2>WBSEDCL</h2><p>BHADRAPUR 33/11 KV SUB STATION - LINE SURVEY DRAWING</p></div>${sumHtml}<div class="print-footer">${FOOTER_SIGNATURE}</div></div>` : '');
+      await Promise.all([...document.querySelectorAll('#printArea img')].map(i => i.decode().catch(() => {})));
+      const w = P.land ? 297 : 209, h = P.land ? 209 : 296;
+      let page = document.getElementById('pageShape');
+      if (!page) { page = document.createElement('style'); page.id = 'pageShape'; document.head.appendChild(page); }
+      page.textContent = `@media print { @page { size: A4 ${P.land ? 'landscape' : 'portrait'}; margin: 0; } .tile-page { width: ${w}mm; height: ${h}mm; overflow: hidden; } .tile-page img { width: ${w}mm; height: ${h}mm; display: block; } .tile-sum { padding: 10mm; } }`;
+      window.print();
+    }
+
+    async function printSurveyOnly(customImg = null, customSum = null, saved = null) {
+      let list = null, meta = null;
+      if (saved && saved.data) { list = buildItems(saved.data.items); meta = { feeder: saved.feeder, lineType: saved.lineType, mode: saved.data.modeName }; }
+      else if (!customImg) { markStarts(); list = items; meta = { feeder: el('surveyFeeder').value, lineType: el('surveyLineType').value, mode: modeName() }; }
+      if (list && list.length) {
+        const P = planPrint(list, printSpan), pages = P ? P.cols * P.rows : 1;
+        if (P && pages > 1) {
+          if (confirm(`Drawing ek A4 page par ${printSpan === 'auto' ? 'auto scale (sab text padhne layak)' : printSpan + ' pole'} ke hisaab se badi hai.\n\nOK = A4 ke lagbhag ${pages} pages mein print (seedhi line mein ek page par lagbhag ${printSpan === 'auto' ? P.autoPer : printSpan} pole), jodne ke nishan ke saath.\nCancel = ek page mein chhota karke print.`)) {
+            return printTiled(P, meta, summaryHtml(customImg ? customSum : getSummary()));
+          }
+        }
+      }
+      const img = customImg || await exportCanvasWhiteBG();
+      const sumHtml = summaryHtml(customImg ? customSum : getSummary());
+      document.getElementById('printArea').innerHTML = `
+        <div class="print-header">
+          <h2>WBSEDCL</h2>
+          <p>BHADRAPUR 33/11 KV SUB STATION - LINE SURVEY DRAWING</p>
+        </div>
+        <div class="print-drawing full"><img src="${img}"></div>
+        ${sumHtml}
+        <div class="print-footer">${FOOTER_SIGNATURE}</div>
+      `;
+      await Promise.all([...document.querySelectorAll('#printArea img')].map(i => i.decode().catch(() => {})));
+      const pic = document.querySelector('#printArea img');
+      let page = document.getElementById('pageShape');
+      if (!page) { page = document.createElement('style'); page.id = 'pageShape'; document.head.appendChild(page); }
+      // With a summary the sheet stays portrait so the table fits below the drawing
+      page.textContent = sumHtml ? '@media print { .print-drawing.full img { max-height: 160mm; } }'
+        : pic.naturalWidth > pic.naturalHeight
+        ? '@media print { @page { size: A4 landscape; margin: 8mm; } .print-drawing.full img { max-height: 160mm; } }' : '';
+      window.print();
+    }
+
+    async function printSavedSurvey(idx) {
+      const list = await safeGetStorage('wbsedcl_survey_records');
+      if (list[idx]) printSurveyOnly(list[idx].img, list[idx].summary, list[idx]);
+    }
+
+    async function deleteSavedSurvey(idx) {
+      if (!confirm("Drawing delete karein?")) return;
+      const gone = (await safeGetStorage('wbsedcl_survey_records'))[idx];
+      await updateStorage('wbsedcl_survey_records', l => l.splice(idx, 1));
+      if (gone && gone.id === currentRecordId) { currentRecordId = null; updateEditTag(); scheduleDraft(); }
+      renderSavedSurveys();
+    }
+
+    /* =========================================================================
+       INIT ON LOAD
+    ========================================================================= */
+    window.addEventListener('load', async () => {
+      await loadSettings();
+      fetchPhoneGPS();
+      initMap();
+      resizeCanvas();
+      renderSavedMaint();
+      renderSavedSurveys();
+      buildMiniButtons();
+      el('appFooter').textContent = FOOTER_SIGNATURE + '  |  WBSEDCL Bhadrapur 33/11 KV Sub-Station';
+      await restoreDraft();
+      ['surveyFeeder', 'sumText'].forEach(id => el(id).addEventListener('input', scheduleDraft));
+      ['surveyLineType', 'surveyMode', 'sumExisting', 'sumNew'].forEach(id => el(id).addEventListener('change', scheduleDraft));
+      autoCompass();
+    });
+    window.addEventListener('pagehide', () => { saveDraft(); });
+    document.addEventListener('visibilitychange', () => { if (document.hidden) saveDraft(); });
+    window.addEventListener('resize', resizeCanvas);
+    if ('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js');
+  </script>
+</body>
+</html>
