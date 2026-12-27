@@ -428,13 +428,13 @@
   <header>
     <button type="button" id="profileBtn" onclick="openSettings()" aria-label="Settings"><img id="profileImgHdr" src="icons/profile.jpg" alt="" /><span class="gear">&#9881;</span></button>
     <h1>WBSEDCL</h1>
-    <p>Bhadrapur Sub-Station Rampurhat Division</p>
+    <p>Bhadrapur ss Rph Division</p>
   </header>
 
   <!-- ================= MAIN 2 SECTIONS NAVIGATION ================= -->
   <div class="main-tabs">
-    <button type="button" class="main-tab-btn active" id="tabMaintBtn" onclick="switchMainTab('maintenanceSection', this)">1. MAINTENANCE</button>
-    <button type="button" class="main-tab-btn" id="tabSurveyBtn" onclick="switchMainTab('surveySection', this)">2. SURVEY </button>
+    <button type="button" class="main-tab-btn active" id="tabMaintBtn" onclick="switchMainTab('maintenanceSection', this)">MAINTENANCE</button>
+    <button type="button" class="main-tab-btn" id="tabSurveyBtn" onclick="switchMainTab('surveySection', this)">SURVEY </button>
   </div>
 
   <div class="container">
@@ -465,7 +465,7 @@
         </div>
 
         <div class="form-group">
-          <label for="locationName">Location Village / Field Name</label>
+          <label for="locationName">Vill / Field Name</label>
           <input type="text" id="locationName" placeholder="Enter Village or Field Name" />
         </div>
       </div>
@@ -484,6 +484,7 @@
             <option value="TREE TRIMMING">EMARGENCY TREE TRIMMING SHUTDOWN</option>
             <option value="EXISTING 11KV LINE MIDDLE SPAN POLE">EXISTING 11KV LINE MIDDLE SPAN POLE </option>
             <option value="EXISTING 33KV LINE MIDDLE SPAN POLE">EXISTING 33KV LINE MIDDLE SPAN POLE</option>
+            <option value="EXISTING LT 440 V LINE MIDDLE SPAN POLE">EXISTING LT 440 V LINE MIDDLE SPAN POLE</option>
             <option value="OTHERS">OTHERS</option>
           </select>
         </div>
@@ -501,7 +502,7 @@
               <option value="Disc insulator failure">Disc insulator failure</option>
               <option value="Post insulator failure">Post insulator failure</option>
               <option value="Conductor snap">Conductor snap</option>
-              <option value="L.A">L.A</option>
+              <option value="L.A">L.A ( Lighting Arrester)</option>
               <option value="Pole broken">Pole broken</option>
               <option value="Bird fault">Bird fault</option>
               <option value="Tree fall on conductor">Tree / Bamboo fall on conductor</option>
@@ -511,7 +512,7 @@
 
           <div class="form-group">
             <label for="bdFaultNote">Fault Type Additional Details</label>
-            <input type="text" id="bdFaultNote" placeholder="Extra fault details likhein..." />
+            <input type="text" id="bdFaultNote" placeholder="Extra fault details..." />
           </div>
         </div>
 
@@ -551,12 +552,12 @@
         <div id="editBanner"><span id="editBannerText"></span><br><button type="button" class="btn btn-outline btn-sm" onclick="cancelMaintEdit()">Edit band karein (naya form)</button></div>
 
         <div class="gps-box">
-          <span id="gpsStatusText">GPS: Fetching Phone Location...</span>
+          <span id="gpsStatusText">GPS: Fetching Location...</span>
           <button type="button" class="btn btn-success btn-sm" onclick="fetchPhoneGPS()">Refresh GPS</button>
         </div>
 
         <div class="extra-box">
-          <label>Images [choose mult Img]<span id="extraCount"></span></label>
+          <label>IMAGES<span id="extraCount"></span></label>
           <div class="btn-group" style="justify-content:center;">
             <button type="button" class="btn btn-dark btn-sm" onclick="document.getElementById('extraCamera').click()">Open Camera</button>
             <button type="button" class="btn btn-dark btn-sm" onclick="document.getElementById('extraGallery').click()">Choose Upload</button>
@@ -570,7 +571,7 @@
           <div class="photo-box">
             <label>Before Images<span id="beforeCount"></span></label>
             <button type="button" class="btn btn-dark btn-sm" onclick="document.getElementById('beforePhotoInput').click()">Open Camera</button>
-            <button type="button" class="btn btn-outline btn-sm" onclick="document.getElementById('beforeGalleryInput').click()">Upload (multi)</button>
+            <button type="button" class="btn btn-outline btn-sm" onclick="document.getElementById('beforeGalleryInput').click()">Upload</button>
             <input type="file" id="beforePhotoInput" accept="image/*" capture="environment" onchange="handlePhotoUpload(event, 'before')" />
             <input type="file" id="beforeGalleryInput" accept="image/*" multiple onchange="handlePhotoUpload(event, 'before', false)" />
             <div id="beforeGrid" class="mini-grid"></div>
@@ -579,7 +580,7 @@
           <div class="photo-box">
             <label>After / Rectified Images<span id="afterCount"></span></label>
             <button type="button" class="btn btn-dark btn-sm" onclick="document.getElementById('afterPhotoInput').click()">Open Camera</button>
-            <button type="button" class="btn btn-outline btn-sm" onclick="document.getElementById('afterGalleryInput').click()">Upload (multi)</button>
+            <button type="button" class="btn btn-outline btn-sm" onclick="document.getElementById('afterGalleryInput').click()">Upload</button>
             <input type="file" id="afterPhotoInput" accept="image/*" capture="environment" onchange="handlePhotoUpload(event, 'after')" />
             <input type="file" id="afterGalleryInput" accept="image/*" multiple onchange="handlePhotoUpload(event, 'after', false)" />
             <div id="afterGrid" class="mini-grid"></div>
@@ -588,12 +589,12 @@
 
         <div class="form-group" style="margin-top: 12px;">
           <label for="rectifiedText">Rectified Details</label>
-          <textarea id="rectifiedText" placeholder="Kya kaam / replacement kiya gaya likhein..."></textarea>
+          <textarea id="rectifiedText" placeholder="কাজের বিবরণ লিখে ..."></textarea>
         </div>
 
         <!-- Attach Survey Drawing Option -->
         <div id="attachDrawingBox" style="margin-top: 10px; padding-top: 10px; border-top: 1px dashed var(--border);">
-          <label>Survey Drawing Map Attachment</label>
+          <label>Survey Drawing Link</label>
           <div class="btn-group">
             <button type="button" class="btn btn-outline btn-sm" onclick="openSurveyToAttach()">Click here to Attach Now...</button>
             <button type="button" class="btn btn-danger btn-sm hidden" id="removeDrawBtn" onclick="clearAttachedDrawing()">Remove Drawing</button>
@@ -641,6 +642,7 @@
             <select id="surveyLineType" onchange="onLineTypeChange()">
               <option value="11 KV">11 KV Line</option>
               <option value="33 KV">33 KV Line</option>
+              <option value="LT 440V "> LT 440V Line</option>
             </select>
           </div>
         </div>
@@ -663,7 +665,7 @@
             <button type="button" class="btn btn-outline" id="mapTypeBtn" onclick="toggleMapType()">Hybrid Map</button>
             <button type="button" class="btn btn-outline" onclick="startNewLine()">New Line</button>
             <button type="button" class="btn btn-outline" onclick="undoCanvas()">Undo</button>
-            <button type="button" class="btn btn-outline" id="zoomBtn" onclick="toggleDrawZoom()">Zoom Drawing</button>
+            <button type="button" class="btn btn-outline" id="zoomBtn" onclick="toggleDrawZoom()">Zoom Map</button>
             <button type="button" class="btn btn-outline" id="gridBtn" onclick="toggleGrid()">Grid: ON</button>
             <button type="button" class="btn btn-outline" onclick="enableMobileCompass()">Compass</button>
             <button type="button" class="btn btn-dark" id="fullBtn" onclick="toggleFullscreen()">Full Screen</button>
@@ -686,12 +688,12 @@
           <button type="button" class="btn btn-primary btn-sm" onclick="saveSurveyOnly()">Save</button>
           <button type="button" class="btn btn-dark btn-sm" onclick="printSurveyOnly()">Print</button>
           <button type="button" class="btn btn-success btn-sm" onclick="attachDrawingToMaint()">Attach</button>
-          <button type="button" class="btn btn-danger btn-sm" onclick="clearCanvas()">Clear Drawing</button>
+          <button type="button" class="btn btn-danger btn-sm" onclick="clearCanvas()">Clear</button>
         </div>
         <div style="display:flex; flex-wrap:wrap; gap:4px; align-items:center; padding:8px 2px 2px; font-size:0.72rem; font-weight:700;">
           <span>A4 page par pole:</span>
           <span id="spanBtns" style="display:contents;"></span>
-          <label class="check" style="margin-left:auto; font-size:0.72rem;"><input type="checkbox" id="printMap" checked> Print mein map</label>
+          <label class="check" style="margin-left:auto; font-size:0.72rem;"><input type="checkbox" id="printMap" checked> Print map</label>
         </div>
         <div id="editTag" class="note" style="display:none; margin-top:6px;"></div>
       </div>
@@ -727,7 +729,7 @@
         <div>
           <div id="setNameShow" style="font-weight:800; font-size:1.05rem;"></div>
           <div id="setDesigShow" style="font-size:0.88rem; color:#475569;"></div>
-          <div style="font-size:0.74rem; color:#64748b; margin-top:4px;">Bhadrapur ss</div>
+          <div style="font-size:0.74rem; color:#64748b; margin-top:4px;">Bhadrapur SS</div>
         </div>
       </div>
       <div class="card-title">Changed Options </div>
@@ -765,12 +767,12 @@
             <datalist id="ltSizeList"></datalist>
           </div>
           <div id="specialWrap" style="margin-top:10px;">
-            <label class="check"><input type="checkbox" id="sheetSpecial" /> Is line ko alag dikhayein (jaise 2 feeder jodne ya baantne wali line)</label>
+            <label class="check"><input type="checkbox" id="sheetSpecial" /> লাইন টি  কে আলাদা দেখার জন্য  (Nutral zone/No power)</label>
             <input type="text" id="sheetSpecialTag" placeholder="Line ka naam (e.g., Tie Line F1-F2)" style="margin-top:6px;" />
           </div>
           <div style="margin-top:8px;">
             <label for="sheetGrp">Line No (colour)</label>
-            <select id="sheetGrp"><option value="0">1 - Kala</option><option value="1">2 - Laal</option><option value="2">3 - Neela</option><option value="3">4 - Hara</option><option value="4">5 - Narangi</option></select>
+            <select id="sheetGrp"><option value="0">1 - Black</option><option value="1">2 - Red</option><option value="2">3 - Blue</option><option value="3">4 - Hara</option><option value="4">5 - Narangi</option></select>
           </div>
         </div>
         <div id="ltFields" class="hidden">
@@ -809,7 +811,8 @@
             <button type="button" class="toggle-btn" onclick="sheetStay()">Stay inset (<span id="stayCount">0</span>)</button>
             <button type="button" class="toggle-btn" onclick="sheetCont()">More line arrow (<span id="contCount">0</span>)</button>
           </span>
-          <button type="button" class="toggle-btn" id="joinBtn" onclick="sheetJoin()">line jointing</button>
+          <button type="button" class="toggle-btn" id="joinBtn" onclick="sheetJoin()">Line jointing</button>
+  
         </div>
       </div>
       <div class="btn-group">
@@ -1623,7 +1626,7 @@
       const btn = el('zoomBtn');
       if (savedView) {
         leafletMap.setView(savedView.c, savedView.z, { animate: false });
-        savedView = null; btn.textContent = 'Zoom Drawing';
+        savedView = null; btn.textContent = 'Zoom Map';
         return;
       }
       const pts = items.filter(i => i.ll).map(i => i.ll);
