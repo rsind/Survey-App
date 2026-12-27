@@ -343,6 +343,10 @@
     .opt-box summary { font-weight: 700; font-size: 0.9rem; cursor: pointer; }
     .opt-row { display: flex; gap: 6px; margin: 6px 0; }
     .opt-row .btn { padding: 4px 10px; }
+    .guide-body details { border-top: 1px solid var(--border); padding: 4px 0; }
+    .guide-body summary { font-weight: 700; font-size: 0.86rem; cursor: pointer; padding: 5px 0; }
+    .guide-body p, .guide-body li { font-size: 0.8rem; line-height: 1.6; margin: 4px 0; }
+    .guide-body ul, .guide-body ol { padding-left: 20px; margin: 4px 0; }
     .note { font-size: 0.76rem; color: #475569; margin: 6px 0 10px; }
 
     /* A4 B&W Print Area */
@@ -528,7 +532,7 @@
           </div>
           <div class="form-group">
             <label for="poleDesc">Description</label>
-            <textarea id="poleDesc" placeholder="Pole broken details likhein..."></textarea>
+            <textarea id="poleDesc" placeholder="পোল ভাঙার বিবরণ লিখুন..."></textarea>
           </div>
         </div>
 
@@ -536,11 +540,11 @@
         <div id="catGeneral" class="hidden">
           <div class="form-group hidden" id="othersTitleWrap">
             <label for="othersTitle">Other Category Name</label>
-            <input type="text" id="othersTitle" placeholder="Work ka naam likhein..." />
+            <input type="text" id="othersTitle" placeholder="কাজের নাম লিখুন..." />
           </div>
           <div class="form-group">
             <label for="generalDesc">Work Details / Description</label>
-            <textarea id="generalDesc" placeholder="Details likhein..."></textarea>
+            <textarea id="generalDesc" placeholder="বিবরণ লিখুন..."></textarea>
           </div>
         </div>
       </div>
@@ -549,7 +553,7 @@
       <div class="card">
         <div class="card-title">GPS & Images Section</div>
 
-        <div id="editBanner"><span id="editBannerText"></span><br><button type="button" class="btn btn-outline btn-sm" onclick="cancelMaintEdit()">Edit band karein (naya form)</button></div>
+        <div id="editBanner"><span id="editBannerText"></span><br><button type="button" class="btn btn-outline btn-sm" onclick="cancelMaintEdit()">এডিট বন্ধ করুন (নতুন ফর্ম)</button></div>
 
         <div class="gps-box">
           <span id="gpsStatusText">GPS: Fetching Location...</span>
@@ -703,7 +707,7 @@
         <div id="sumLive" class="sum-live">No Drawing available.</div>
         <div class="form-group" style="margin-top:10px;">
           <label for="sumText">Remarks</label>
-          <textarea id="sumText" placeholder="e.g., line ka naam, remark, kaam ki jankari..."></textarea>
+          <textarea id="sumText" placeholder="যেমন: লাইনের নাম, মন্তব্য, কাজের তথ্য..."></textarea>
         </div>
         <label class="check"><input type="checkbox" id="sumExisting" checked onchange="saveSumPrefs()" /> Existing / Middle Span drawing summary print</label>
         <label class="check" style="margin-top:8px;"><input type="checkbox" id="sumNew" checked onchange="saveSumPrefs()" /> New Line drawing summary print</label>
@@ -732,6 +736,225 @@
           <div style="font-size:0.74rem; color:#64748b; margin-top:4px;">Bhadrapur SS</div>
         </div>
       </div>
+      <details class="opt-box guide-body" id="userGuide">
+        <summary>📖 ব্যবহার নির্দেশিকা (User Guide) - বাংলা</summary>
+        <p class="note">এখানে অ্যাপের প্রতিটি অংশ কীভাবে কাজ করে তা ধাপে ধাপে লেখা আছে। যে অংশ জানতে চান সেটির নামে চাপ দিন।</p>
+
+        <details>
+          <summary>১. অ্যাপ কী, কীভাবে ইনস্টল ও ব্যবহার করবেন</summary>
+          <p>এটি WBSEDCL ভদ্রপুর ৩৩/১১ কেভি সাব-স্টেশনের মাঠের কাজের অ্যাপ। অ্যাপে দুটি অংশ আছে:</p>
+          <ul>
+            <li><b>MAINTENANCE</b> - রক্ষণাবেক্ষণের রিপোর্ট (ব্রেকডাউন, পোল ভাঙা, পোল সোজা করা ইত্যাদি) ছবি ও GPS সহ বানানো, প্রিন্ট করা ও WhatsApp-এ পাঠানো।</li>
+            <li><b>SURVEY</b> - Google ম্যাপের ওপর হাতে এঁকে লাইনের সার্ভে ড্রয়িং বানানো, সেভ করা ও A4 কাগজে প্রিন্ট করা।</li>
+          </ul>
+          <p><b>ফোনে ইনস্টল:</b> ফোনের Chrome-এ অ্যাপের লিংক খুলুন, তারপর মেনু (⋮) থেকে "Add to Home screen" বা "Install app" চাপুন। এরপর হোম স্ক্রিনের আইকন থেকে অ্যাপের মতো খুলবে।</p>
+          <p><b>ইন্টারনেট:</b> ফর্ম ভরা ও সেভ করা ইন্টারনেট ছাড়াও চলে। তবে ম্যাপ দেখতে, ম্যাপসহ প্রিন্ট করতে ও GPS-এর জন্য ইন্টারনেট এবং ফোনের Location চালু থাকা দরকার।</p>
+          <p><b>ডেটা কোথায় থাকে:</b> সব সেভ করা রেকর্ড ও ড্রয়িং আপনার ফোনের ব্রাউজারের ভেতরেই থাকে। ব্রাউজারের "Clear data / Clear storage" করলে বা অ্যাপ আনইনস্টল করলে সেগুলো মুছে যাবে। তাই দরকারি রেকর্ড আগে প্রিন্ট বা শেয়ার করে রাখুন।</p>
+          <p><b>নতুন সংস্করণ:</b> অ্যাপ আপডেট হলে অ্যাপটি পুরোপুরি বন্ধ করে আবার খুলুন। না বদলালে পেজ একবার রিলোড করুন।</p>
+        </details>
+
+        <details>
+          <summary>২. MAINTENANCE - রিপোর্ট ভরার নিয়ম</summary>
+          <ol>
+            <li><b>Feeder Name</b> তালিকা থেকে ফিডার বাছুন। <b>Vill / Field Name</b>-এ গ্রাম বা জায়গার নাম লিখুন।</li>
+            <li><b>Choose Category Type</b> থেকে কাজের ধরন বাছুন। ধরন অনুযায়ী নিচের ঘরগুলো বদলে যায়:
+              <ul>
+                <li><b>BREAKDOWN</b> - আগের ব্রেকডাউন হলে "Previous B/D" টিক দিন। Fault Type তালিকা থেকে বাছুন এবং দরকারে অতিরিক্ত বিবরণ লিখুন।</li>
+                <li><b>POLE BROKEN</b> - পোলের ধরন (যেমন PCC 8m), ভাঙার কারণ (ঝড়, গাড়ির ধাক্কা ইত্যাদি) ও বিবরণ লিখুন।</li>
+                <li>অন্য ধরন (POLE STRAIGHTENING, WIRE RESAGGING, TREE TRIMMING, MIDDLE SPAN POLE ইত্যাদি) - "Work Details" ঘরে কাজের বিবরণ লিখুন। <b>OTHERS</b> বাছলে কাজের নামও লিখতে হবে।</li>
+              </ul>
+            </li>
+            <li>নিচে GPS ও ছবির অংশ ভরুন (পরের অধ্যায় দেখুন)।</li>
+            <li><b>Rectified Details</b>-এ কী কাজ বা কোন জিনিস বদলানো হয়েছে লিখুন।</li>
+            <li>চাইলে <b>Survey Drawing Link</b>-এ "Click here to Attach Now" চেপে SURVEY অংশ থেকে ড্রয়িং জুড়ুন (বিস্তারিত ১০ নম্বর অধ্যায়ে)।</li>
+            <li>নিচের বোতাম: <b>Save</b> (ফোনে সেভ), <b>Print</b> (A4 প্রিন্ট), <b>Share</b> (WhatsApp বা অন্য অ্যাপে পাঠানো), <b>Reset</b> (ফর্ম খালি করা)।</li>
+          </ol>
+          <p><b>জরুরি নিয়ম:</b> যে ঘর খালি থাকবে সেটি Print ও WhatsApp-এ আসবে না। শুধু ভরা তথ্যই যাবে।</p>
+        </details>
+
+        <details>
+          <summary>৩. GPS ও ছবি তোলা বা আপলোড করা</summary>
+          <p><b>GPS বার:</b> অ্যাপ খুললেই ফোনের লোকেশন নিতে শুরু করে। বারে বর্তমান Lat/Long ও নির্ভুলতা (±মিটার) দেখা যায়।</p>
+          <ul>
+            <li><b>সবুজ বার ("GPS Locked")</b> - নির্ভুলতা ±৩ মিটার বা তার কম। এখন ছবি তোলা বা পোলের লোকেশন নেওয়া ভালো।</li>
+            <li><b>হলুদ বার</b> - নির্ভুলতা ±৩ মিটারের বেশি। একটু অপেক্ষা করুন। অ্যাপ সবসময় সবচেয়ে নির্ভুল রিডিংটিই রাখে।</li>
+            <li>"Refresh GPS" চেপে নতুন করে লোকেশন নেওয়া যায়।</li>
+            <li>ফোন GPS কত নির্ভুল হবে তা ফোনের চিপ, আকাশ খোলা আছে কিনা ও আশপাশের অবস্থার ওপর নির্ভর করে। ৩ মিটার সবসময় পাওয়া নাও যেতে পারে। খোলা জায়গায় দাঁড়ান, ঘর বা গাছের নিচে নয়, আর ৩০-৬০ সেকেন্ড অপেক্ষা করুন।</li>
+          </ul>
+          <p><b>ছবি যোগ করা:</b> তিন জায়গায় ছবি যোগ করা যায় - সাধারণ "IMAGES", "Before Images" ও "After / Rectified Images"।</p>
+          <ul>
+            <li><b>Open Camera</b> - ক্যামেরায় একটি ছবি তুলে যোগ হয়।</li>
+            <li><b>Upload / Choose Upload</b> - গ্যালারি থেকে একসাথে অনেক ছবি বাছা যায়।</li>
+            <li>প্রতিটি ছবির কোণে ✕ চাপলে সেই ছবি বাদ যায়।</li>
+          </ul>
+          <p><b>ছবির ওপর স্ট্যাম্প:</b> ক্যামেরায় তোলা ছবির নিচে একটি কালো পট্টিতে অফিসের নাম, Lat/Long, নির্ভুলতা এবং তারিখ-সময় লেখা হয়। ছবি তোলার সময় অ্যাপ সর্বোচ্চ ৮ সেকেন্ড ±৩ মিটারের জন্য অপেক্ষা করে, তারপর তখনকার সেরা রিডিং ব্যবহার করে। গ্যালারি থেকে আপলোড করা ছবিতে "GPS নেই" লেখা হয়, কারণ তখন লোকেশন জানা যায় না।</p>
+        </details>
+
+        <details>
+          <summary>৪. Save, Print, Share ও সেভ করা রেকর্ড এডিট</summary>
+          <ul>
+            <li><b>Save</b> - রেকর্ড ফোনে সেভ হয় এবং নিচে "Saved Records" তালিকায় আসে।</li>
+            <li><b>Print</b> - A4 সাদাকালো রিপোর্ট বের হয় (তথ্যের টেবিল, ছবি, ড্রয়িং ও নিচে আপনার নাম)। ব্রাউজারের প্রিন্ট স্ক্রিন থেকে প্রিন্টার বা PDF বাছুন।</li>
+            <li><b>Share</b> - WhatsApp বা অন্য অ্যাপে তথ্য ও সব ছবি একসাথে পাঠায়। ওপরে Google Map-এর লিংক থাকে। ফোন ছবি শেয়ার না করতে দিলে শুধু লেখা পাঠানো হয়।</li>
+            <li><b>Reset</b> - ফর্ম খালি করে (Feeder ও Category বদলায় না)।</li>
+          </ul>
+          <p><b>Saved Records তালিকা:</b> প্রতিটি রেকর্ডে তিনটি বোতাম আছে:</p>
+          <ul>
+            <li><b>Edit</b> - রেকর্ডটি আবার ফর্মে খোলে (সব লেখা, ছবি, ড্রয়িং ও GPS সহ)। ওপরে হলুদ "এডিট মোড" বার্তা আসে। পরিবর্তন করে <b>Save</b> চাপলে প্রশ্ন আসবে: <b>OK</b> = ওই পুরনো রেকর্ডেই আপডেট, <b>Cancel</b> = নতুন আলাদা রেকর্ড। এডিট থেকে বেরোতে হলুদ বারের "এডিট বন্ধ করুন" বা Reset চাপুন।</li>
+            <li><b>Print</b> - সেভ করা রেকর্ড সরাসরি প্রিন্ট করে।</li>
+            <li><b>Delete</b> - রেকর্ড মুছে দেয় (মুছলে ফেরত আসে না)।</li>
+          </ul>
+        </details>
+
+        <details>
+          <summary>৫. SURVEY - শুরু করার আগে (Survey Details)</summary>
+          <ul>
+            <li><b>Feeder/New Name</b> - তালিকা থেকে ফিডার বাছুন বা নতুন নাম নিজে টাইপ করুন। নামটি ড্রয়িংয়ের ওপরে লেখা হয়।</li>
+            <li><b>Line Type</b> - 11 KV, 33 KV বা LT 440 V। LT বাছলে অ্যাপ নিজে LT সার্ভে মোডে চলে যায়।</li>
+            <li><b>Survey Mode</b> - কাজের ধরন:
+              <ul>
+                <li>বিদ্যমান (Existing) লাইনের সার্ভে।</li>
+                <li>মাঝের স্প্যানে নতুন পোল লাগবে এমন সার্ভে (Middle Span Pole Need)।</li>
+                <li>নতুন লাইন সার্ভে (New Line)।</li>
+                <li>LT 440 V-এর জন্য আলাদা তিনটি মোড।</li>
+              </ul>
+              Existing মোডে পোল সাধারণত "Old line" ধরা হয়, আর বাকি দুই ধরনের মোডে "New line" ধরা হয় (পোল ফর্মে বদলানো যায়)।
+            </li>
+          </ul>
+        </details>
+
+        <details>
+          <summary>৬. ম্যাপের ওপরের বোতাম ও আঙুলের ব্যবহার</summary>
+          <p><b>বোতামগুলো:</b></p>
+          <ul>
+            <li><b>My Location</b> - ম্যাপ আপনার বর্তমান জায়গায় নিয়ে যায়। নীল বিন্দুই আপনি।</li>
+            <li><b>Hybrid Map / Default Map</b> - সাধারণ ম্যাপ ও স্যাটেলাইট-মিশ্র ম্যাপের মধ্যে বদল।</li>
+            <li><b>New Line</b> - বর্তমান নির্বাচন বাদ দেয়, যাতে পরের পোল আগের পোলের সাথে না জুড়ে আলাদা লাইন শুরু হয়।</li>
+            <li><b>Undo</b> - শেষ পরিবর্তন ফিরিয়ে নেয় (অনেকবার চাপা যায়)।</li>
+            <li><b>Zoom Map / Normal View</b> - একবার চাপলে সম্পূর্ণ ড্রয়িং পর্দায় ধরে এমনভাবে জুম হয়। আবার চাপলে আগের জায়গা ও জুমে ফেরে।</li>
+            <li><b>Grid: ON/OFF</b> - ম্যাপের ওপর হালকা গ্রাফ লাইন চালু বা বন্ধ করে। এটি শুধু সোজা লাইন টানতে সাহায্যের জন্য। পোল এতে আটকে যায় না, আর Print, Save বা Share-এ গ্রিড আসে না।</li>
+            <li><b>Compass</b> - ফোনের কম্পাস। নিজে থেকেই চালু হয়। ড্রয়িংয়ের ওপরে বর্তমান দিক (উত্তর, পূর্ব ইত্যাদি) ও ডিগ্রি লেখা থাকে। না চললে বোতামটি চাপুন।</li>
+            <li><b>Full Screen / Exit Full</b> - ম্যাপ পুরো পর্দায় খোলে। এই মোডে এক আঙুলেই ম্যাপ সরানো যায়।</li>
+            <li><b>Line No (১-৫)</b> - লাইনের রঙ বাছে: ১ কালো, ২ লাল, ৩ নীল, ৪ সবুজ, ৫ কমলা। এক ড্রয়িংয়ে একাধিক ফিডার আলাদা রঙে আঁকতে এটি কাজে লাগে।</li>
+          </ul>
+          <p><b>আঙুলের ব্যবহার:</b></p>
+          <ul>
+            <li><b>এক আঙুলে</b> টানলে পেজ ওপর-নিচে স্ক্রল হয় (ম্যাপ নড়ে না)।</li>
+            <li><b>দুই আঙুলে</b> ম্যাপ সরে ও জুম হয়।</li>
+            <li><b>ছোট ট্যাপ</b> পোলের ওপর = পোল নির্বাচন (নীল রঙ)। একই পোলে আবার ট্যাপ = নির্বাচন বাতিল।</li>
+            <li><b>চেপে ধরে রাখা (Hold)</b> ফাঁকা জায়গায় = নতুন পোলের ফর্ম। পোলের ওপর = সেই পোলের এডিট ফর্ম। দুই পোলের মাঝের লাইনের ওপর = মাঝের স্প্যানে নতুন পোল বসানোর ফর্ম।</li>
+          </ul>
+        </details>
+
+        <details>
+          <summary>৭. পোল বসিয়ে লাইন আঁকার নিয়ম</summary>
+          <ol>
+            <li>ম্যাপে প্রথম পোলের জায়গায় চেপে ধরে রাখুন। ফর্ম খুলবে। পোলের ধরন বাছুন, তারপর <b>OK</b> চাপুন।</li>
+            <li>পরের পোলের জায়গায় চেপে ধরে রাখুন। ফর্মে আগের পোল থেকে দূরত্ব ম্যাপ দেখে নিজে বসে যায় (মিটারে)। ঠিক করে আরেকবার OK চাপুন। দুই পোলের মাঝে লাইন ও দূরত্বের লেখা নিজে আসে।</li>
+            <li>এভাবে একের পর এক পোল বসালে লাইন সামনে বাড়তে থাকে। নতুন পোল সবসময় <b>নির্বাচিত বা শেষ বসানো পোল</b> থেকে জোড়ে।</li>
+            <li>অন্য কোনো পোল থেকে নতুন শাখা বের করতে সেই পোলে একবার ট্যাপ করে নির্বাচন করুন। তারপর ফাঁকা জায়গায় চেপে ধরে নতুন পোল বসান।</li>
+            <li>নির্বাচন সরাতে ওই পোলে আবার ট্যাপ করুন বা <b>New Line</b> চাপুন।</li>
+          </ol>
+          <p>ড্রয়িংয়ে SP, DP, 3 Pole, 4 Pole ও Trapping-এর প্রতীক আঁকা হয় কিন্তু প্রতীকের নিচে তাদের নাম লেখা হয় না। শুধু DTR প্রতীকের পাশে "DTR" লেখা থাকে। নিচের সারাংশ টেবিলে সব ধরনের গণনা ঠিকই আসে।</p>
+        </details>
+
+        <details>
+          <summary>৮. পোলের ফর্ম - প্রতিটি ঘরের মানে</summary>
+          <ul>
+            <li><b>পোলের ধরন:</b> SP (একক পোল), DP (ডাবল পোল), 3 Pole, 4 Pole, DTR (ট্রান্সফর্মার), Trapping, অথবা "শুধু টেক্সট" (ম্যাপে শুধু লেখা বসানো)।</li>
+            <li><b>Old line (Exist) / New line:</b> পোল ও তার লাইন পুরনো না নতুন। নতুন লাইন ড্যাশ (ভাঙা) রেখায় আঁকা হয় এবং নতুন SP-তে ক্রস চিহ্ন ও "NEW" লেখা থাকে।</li>
+            <li><b>দূরত্ব (মিটার):</b> ম্যাপ থেকে নিজে আসে। চাইলে নিজে বদলাতে পারেন (হাতে বদলালে সেটিই থাকে)। ১০০ মিটারের বেশি হলে লাল সতর্কতা আসে।</li>
+            <li><b>লাইনটি আলাদা দেখার জন্য (Special line):</b> টিক দিলে লাইনটি বিন্দু-বিন্দু (dotted) আঁকা হয়। দুই ফিডারকে জোড়া বা ভাগ করা লাইন (Tie line), নিউট্রাল জোন বা বিদ্যুৎহীন লাইন আলাদা বোঝাতে এটি ব্যবহার করুন। নিচের ঘরে লাইনের নাম লিখলে লাইনের মাঝে বাক্সে সেটি দেখা যায়।</li>
+            <li><b>Line No (colour):</b> এই লাইনের রঙ (১ কালো, ২ লাল, ৩ নীল, ৪ সবুজ, ৫ কমলা)।</li>
+            <li><b>Pole location Lat/Long:</b> টিক দিলে পোলের নিচে তার Lat/Long ড্রয়িংয়ে লেখা হবে। ঘরে নিজে Lat/Long লিখলে পোল ঠিক সেই জায়গায় সরে যায়। <b>My GPS</b> বোতাম ফোনের বর্তমান GPS লোকেশন বসিয়ে দেয় (GPS ±১০ মিটারের বেশি হলে নিশ্চিত করতে বলে)।</li>
+            <li><b>Remarks:</b> পোলের নিচে ছোট মন্তব্য (যেমন 9m PCC, stay wire, কোনো চিহ্ন)।</li>
+          </ul>
+          <p><b>পোলের ওপর চেপে ধরলে (এডিট ফর্ম) আরও যা পাবেন:</b></p>
+          <ul>
+            <li><b>Pole rotation</b> - স্লাইডার দিয়ে ০-৩৬০ ডিগ্রি ঘুরিয়ে প্রতীকের দিক ঠিক করা।</li>
+            <li><b>pole Rearrange</b> - পোল অন্য জায়গায় সরানো। চাপার পর ম্যাপে নতুন জায়গায় ট্যাপ করুন। লাইনের দূরত্ব নতুন করে মাপা হয় (হাতে লেখা দূরত্ব বদলায় না)।</li>
+            <li><b>pole remove</b> - পোল ও তার সাথের লাইন মুছে দেয়।</li>
+            <li><b>star new line</b> - এই পোল থেকে নতুন পোল জোড়া শুরু করে।</li>
+            <li><b>Line jointing</b> - আগে একটি পোল ট্যাপ করে নির্বাচন করুন, তারপর অন্য একটি পোল চেপে ধরে এই বোতাম চাপুন। দুই পোলের মাঝে লাইন জুড়ে যাবে (যেমন লাইন ঘুরে আগের পোলে মিললে)।</li>
+          </ul>
+        </details>
+
+        <details>
+          <summary>৯. Stay, "More Line" তীর ও START</summary>
+          <p><b>Stay (স্টে সেট):</b></p>
+          <ol>
+            <li>পোলে চেপে ধরে "Stay inset" চাপুন।</li>
+            <li>ম্যাপে যে দিকে স্টে চান সেদিকে ট্যাপ করুন। যতগুলো চান ততবার ট্যাপ করা যায়। প্রতিটি স্টে পোলের প্রতীক ছুঁয়ে আঁকা হয়।</li>
+            <li>শেষে ম্যাপের ওপরের <b>Stay Done</b> চাপুন।</li>
+            <li>পরে দিক বদলাতে বা মুছতে পোলের এডিট ফর্ম খুলুন। সেখানে প্রতিটি স্টের জন্য স্লাইডার ও ✕ আছে।</li>
+          </ol>
+          <p><b>More Line তীর:</b> পোলের পরেও (সামনে বা পিছনে) আরও লাইন আছে তা বোঝানোর তীর। এডিট ফর্মে "More line arrow" চাপুন, ম্যাপে লাইন যেদিকে যায় সেদিকে ট্যাপ করুন, তারপর Stay Done চাপুন। তীরের পাশে "More Line" লেখা আসে। স্লাইডার দিয়ে দিক বদলানো বা ✕ দিয়ে মোছা যায়।</p>
+          <p><b>START লেখা:</b> যে পোল থেকে লাইন শুরু হয়, কিন্তু কোনো লাইন তার দিকে আসে না, সেখানে কালো বাক্সে "START" লেখা নিজে আসে। লাইনের ওপর তীরচিহ্ন যাওয়ার দিক দেখায়। কোনো পোলকে শুরু ধরতে এডিট ফর্মে <b>Drawing (START)</b> চাপুন। তখন সংযুক্ত সব লাইনের দিক সেই পোল থেকে বাইরের দিকে ঘুরে যায়।</p>
+        </details>
+
+        <details>
+          <summary>১০. LT 440 V সার্ভে</summary>
+          <ul>
+            <li>Line Type "LT 440 V" বাছলে অ্যাপ LT সার্ভে মোডে যায়। এই মোডে লাইন <b>ট্রান্সফর্মার (DTR) থেকে</b> শুরু হয়। ড্রয়িংয়ে DTR না থাকলে START ও তীরচিহ্ন আসে না।</li>
+            <li>পোলের ফর্মে বাড়তি ঘর পাওয়া যায়: <b>Pole No</b> (DTR হলে DTR No), <b>DTR Capacity (kVA)</b>, এবং <b>Consumers</b> - প্রতিটি কনজিউমারের নাম, মিটার নম্বর ও Con ID। "+ Consumer" চেপে যত চান যোগ করুন।</li>
+            <li>স্প্যানে <b>Wire</b> না <b>Cable</b> তা বাছুন এবং ধরন/সাইজ লিখুন (যেমন ABC 3x50+1x35)। তালিকা Settings থেকে বদলানো যায়।</li>
+            <li>পোলের নিচে পোল নম্বর (P-12), DTR নম্বর (DTR-3), kVA ও "Con x৩" (কনজিউমারের সংখ্যা) লেখা আসে। প্রিন্টে কনজিউমারের পুরো টেবিল আলাদা থাকে।</li>
+          </ul>
+        </details>
+
+        <details>
+          <summary>১১. সারাংশ (Drawing Summary), সেভ ও আবার খোলা</summary>
+          <ul>
+            <li><b>Drawing Summary Details</b> - ড্রয়িংয়ে যা আছে তার গণনা নিজে হয়: SP, DP, 3 Pole, 4 Pole, Trapping, DTR, Stay Set, Consumers, লাইনের দৈর্ঘ্য (Wire ও Cable আলাদা)।</li>
+            <li><b>Remarks</b> - নিজের লেখা মন্তব্য, যা প্রিন্টে ড্রয়িংয়ের নিচে আসে।</li>
+            <li>দুটি টিক - "Existing / Middle Span drawing summary print" ও "New Line drawing summary print"। যে ধরনের ড্রয়িংয়ের প্রিন্টে সারাংশ চান সেটিতে টিক রাখুন, না চাইলে তুলে দিন।</li>
+            <li><b>ড্রয়িং নিজে থেকে সেভ থাকে:</b> আপনি যতক্ষণ <b>Clear Drawing</b> না চাপছেন, ড্রয়িং ফোনে থাকে। অ্যাপ বন্ধ করে আবার খুললেও ফিরে আসবে। ভুলে Clear হলে Undo চাপুন।</li>
+            <li><b>Save</b> - ড্রয়িং ছবি ও সব তথ্যসহ নিচের "Saved" তালিকায় সেভ হয়। ইতিমধ্যে সেভ করা ড্রয়িং খোলা থাকলে প্রশ্ন আসে: OK = সেটিই আপডেট, Cancel = নতুন রেকর্ড।</li>
+            <li><b>Saved তালিকা:</b> <b>Open / Edit</b> - ড্রয়িং আবার ম্যাপে খুলে আরও আঁকা বা বদলানো যায়। <b>Print</b> - সেভ করা ড্রয়িং প্রিন্ট। <b>Delete</b> - মুছে ফেলা।</li>
+            <li><b>Clear Drawing</b> - ম্যাপের ড্রয়িং মুছে দেয় (সেভ করা রেকর্ড মোছে না)।</li>
+            <li><b>Attach</b> - ড্রয়িং ছবি ও সারাংশসহ MAINTENANCE রিপোর্টে জুড়ে দেয়। জোড়ার পর MAINTENANCE-এ নিজে চলে যাবে। সেখানে "Remove Drawing" দিয়ে সরানো যায়।</li>
+          </ul>
+        </details>
+
+        <details>
+          <summary>১২. ড্রয়িং প্রিন্ট (ছোট ও বড় লাইন)</summary>
+          <ul>
+            <li><b>Print</b> চাপলে অ্যাপ সম্পূর্ণ ড্রয়িং (পর্দায় যে অংশ দেখা যাচ্ছে না সেটিও) সাদা কাগজে বানায়।</li>
+            <li><b>"Print map" টিক</b> - টিক থাকলে প্রিন্টে ম্যাপের হালকা ছবি পিছনে থাকে। টিক তুললে সাদা পাতায় শুধু ড্রয়িং। (বেশি পাতা হলে ম্যাপ নিজে বাদ যায়।)</li>
+            <li><b>A4 page par pole</b> বোতাম (Auto, 10, 15, 20, 25, 30, 40) - একটি A4 পাতায় সোজা লাইনে কয়টি পোল ধরবে তা বাছুন। <b>Auto</b> (ডিফল্ট) অ্যাপকে ঠিক করতে দেয় যাতে সব লেখা পড়ার মতো থাকে। সংখ্যা বাড়ালে পাতায় বেশি পোল আসে কিন্তু লেখা ছোট হয়। প্রিন্টে পোলের মাঝের দূরত্ব ড্রয়িংয়ের মতোই আসল থাকে, শুধু পাতায় ছোট-বড় করা হয়।</li>
+            <li><b>এক পাতায় না ধরলে:</b> অ্যাপ জিজ্ঞেস করে। OK দিলে ড্রয়িং একাধিক A4 পাতায় ভাগ হয়ে প্রিন্ট হবে। Cancel দিলে এক পাতায় ছোট করে প্রিন্ট হবে। ১০০ কিমি লম্বা লাইনও পাতায় ভাগ করা যায়।</li>
+            <li><b>ভাগ করা প্রিন্টে:</b> প্রথমে একটি "জোড় নকশা" (Overview) পাতা আসে, যাতে সব পাতার ক্রম দেখা যায়। প্রতিটি পাতায় "Page n/মোট", ওপরে লাইনের নাম এবং পাতার কিনারায় ড্যাশ লাইন ও + চিহ্ন থাকে। পাশের পাতা কোনটি তাও কিনারায় লেখা থাকে। কাগজগুলো পাশাপাশি রেখে ড্যাশ লাইন ও + চিহ্ন মিলিয়ে জুড়লে পুরো ড্রয়িং তৈরি হবে। পাতাগুলো ওপর থেকে নিচে, বাঁ থেকে ডানে সাজান।</li>
+            <li>ড্রয়িংয়ের নিচে সারাংশ টেবিল, কনজিউমার টেবিল (LT) ও Remarks আলাদা পাতায় বা নিচে আসে। শেষে আপনার নাম ও পদ লেখা থাকে।</li>
+          </ul>
+        </details>
+
+        <details>
+          <summary>১৩. Settings (এই পর্দা) ও কোড</summary>
+          <ul>
+            <li>ওপরে ডানদিকের ছবির আইকন চাপলে Settings খোলে। প্রোফাইলের ছবি ও নাম কোডে স্থির করা, অ্যাপ থেকে বদলানো যায় না।</li>
+            <li>"Changed Options"-এ ফিডারের নাম, Maintenance-এর Category, Breakdown Fault Type, Survey-র ফিডার, Line Type ও LT-র Wire/Cable ধরনের তালিকা বদলানো যায়। <b>+ Add</b> দিয়ে নতুন অপশন যোগ ও ✕ দিয়ে মোছা যায়।</li>
+            <li><b>Survey: Modes</b> - সার্ভের মোড বদলানো বা যোগ করা যায়। নামে {KV} লিখলে সেখানে Line Type-এর নাম বসে। "LT" টিক দিলে মোডটি LT মোড হিসেবে চলে। ধরন বাছুন: বিদ্যমান লাইন, নতুন পোল (মাঝের স্প্যান) বা নতুন লাইন।</li>
+            <li><b>Save</b> চাপলে কোড চাওয়া হয়। সঠিক কোড দিলে তবেই বদল সেভ হয়। ভুল কোড দিলে কিছুই বদলায় না। <b>Default</b> সব তালিকা শুরুর অবস্থায় ফেরায় (এটিও Save চাপলে কার্যকর হয়)। <b>Cancel</b> কিছু না বদলে বেরিয়ে যায়।</li>
+            <li>এই সেটিংস প্রতিটি ফোনে আলাদা। এক ফোনে বদলালে অন্য ফোনে বদলায় না।</li>
+            <li>কোডটি শুধু অসাবধানে বদল ঠেকানোর জন্য। এটি কঠিন নিরাপত্তা নয়।</li>
+          </ul>
+        </details>
+
+        <details>
+          <summary>১৪. সমস্যা হলে কী করবেন</summary>
+          <ul>
+            <li><b>GPS পাচ্ছে না / ভুল জায়গা দেখাচ্ছে:</b> ফোনের Location চালু আছে কিনা ও ব্রাউজারকে অনুমতি দেওয়া আছে কিনা দেখুন। High accuracy মোড চালু করুন, খোলা জায়গায় এসে ৩০-৬০ সেকেন্ড ফোন স্থির রাখুন, তারপর Refresh GPS চাপুন।</li>
+            <li><b>ম্যাপ ফাঁকা:</b> ইন্টারনেট দেখুন। সংযোগ ফিরলে ম্যাপ নিজে লোড হবে।</li>
+            <li><b>প্রিন্টে ম্যাপ আসেনি বা অসম্পূর্ণ:</b> প্রিন্টের সময় ইন্টারনেট থাকা দরকার। তাতেও না এলে "Print map" টিক তুলে সাদা পাতায় প্রিন্ট করুন।</li>
+            <li><b>কম্পাস কাজ করছে না:</b> Compass বোতাম চাপুন। প্রয়োজন হলে ফোনের অনুমতি দিন।</li>
+            <li><b>ভুল পোল বসে গেছে:</b> Undo চাপুন, অথবা পোলে চেপে ধরে "pole remove" দিন।</li>
+            <li><b>OK বোতাম নিচে ঢাকা পড়ছে:</b> ফর্ম ওপরে স্ক্রল করুন। OK ও Cancel বোতাম নিচে স্থির থাকে।</li>
+            <li><b>সেভ হচ্ছে না ("Storage full / blocked"):</b> ফোনের জায়গা খালি করুন, বা ব্রাউজারকে প্রাইভেট মোডে না চালিয়ে সাধারণ মোডে খুলুন। অনেক ছবিওয়ালা পুরনো রেকর্ড প্রিন্ট করে মুছে দিলে জায়গা বাড়ে।</li>
+            <li><b>অ্যাপ আপডেটের পরও পুরনো দেখাচ্ছে:</b> অ্যাপটি পুরোপুরি বন্ধ করে আবার খুলুন। তাতেও না হলে পেজ রিলোড করুন।</li>
+          </ul>
+        </details>
+      </details>
+
       <div class="card-title">Changed Options </div>
       <div id="setLists"></div>
       <p class="note">My Personal use only</p>
@@ -758,7 +981,7 @@
           <input type="number" id="sheetSpan" inputmode="numeric" min="0" oninput="checkSpan()" />
           <div id="spanWarn" class="hidden">পোলের দূরত্ব 100 (meter) বেশি হচ্ছে  </div>
           <div id="wireWrap" class="hidden" style="margin-top:8px;">
-            <label>Is span mein</label>
+            <label>এই স্প্যানে</label>
             <div class="btn-group">
               <button type="button" class="toggle-btn" id="wireW" onclick="pickWire('Wire')">Wire</button>
               <button type="button" class="toggle-btn" id="wireC" onclick="pickWire('Cable')">Cable</button>
@@ -768,7 +991,7 @@
           </div>
           <div id="specialWrap" style="margin-top:10px;">
             <label class="check"><input type="checkbox" id="sheetSpecial" /> লাইন টি  কে আলাদা দেখার জন্য  (Nutral zone/No power)</label>
-            <input type="text" id="sheetSpecialTag" placeholder="Line ka naam (e.g., Tie Line F1-F2)" style="margin-top:6px;" />
+            <input type="text" id="sheetSpecialTag" placeholder="লাইনের নাম (যেমন: Tie Line F1-F2)" style="margin-top:6px;" />
           </div>
           <div style="margin-top:8px;">
             <label for="sheetGrp">Line No (colour)</label>
@@ -865,7 +1088,7 @@
           tx.onerror = tx.onabort = () => reject(tx.error);
         });
         return true;
-      } catch (e) { alert("Save nahi hua. Storage full ya blocked hai."); return false; }
+      } catch (e) { alert("সেভ হয়নি। স্টোরেজ ভর্তি অথবা ব্লক করা আছে।"); return false; }
     }
     function esc(v) {
       return String(v ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -919,7 +1142,7 @@
     function fetchPhoneGPS(keep = false) {
       const statusEl = document.getElementById('gpsStatusText');
       if (!navigator.geolocation) {
-        statusEl.textContent = "GPS: Browser support nahi karta.";
+        statusEl.textContent = "GPS: এই ব্রাউজার GPS সমর্থন করে না।";
         return;
       }
       if (gpsWatchId !== null) navigator.geolocation.clearWatch(gpsWatchId);
@@ -927,10 +1150,10 @@
         gpsFix = null;
         gpsRecentre = true;
         currentGPS = { lat: null, lon: null, acc: null };
-        statusEl.textContent = "GPS: Location fetch ho raha hai...";
+        statusEl.textContent = "GPS: লোকেশন নেওয়া হচ্ছে...";
       }
       gpsWatchId = navigator.geolocation.watchPosition(onGPS, (err) => {
-        if (!gpsFix) statusEl.textContent = "GPS Error: Phone Location ON karein (" + err.message + ")";
+        if (!gpsFix) statusEl.textContent = "GPS ত্রুটি: ফোনের Location চালু করুন (" + err.message + ")";
       }, { enableHighAccuracy: true, timeout: 30000, maximumAge: 0 });
     }
 
@@ -951,7 +1174,7 @@
 
       const statusEl = document.getElementById('gpsStatusText');
       const weak = acc > GPS_TARGET;
-      statusEl.textContent = `${weak ? `GPS ±${GPS_TARGET} m ka wait (abhi ±${acc} m)` : `GPS Locked ±${acc} m`}: Lat ${currentGPS.lat}, Lon ${currentGPS.lon}`;
+      statusEl.textContent = `${weak ? `GPS ±${GPS_TARGET} মি. এর অপেক্ষা (এখন ±${acc} মি.)` : `GPS Locked ±${acc} মি.`}: Lat ${currentGPS.lat}, Lon ${currentGPS.lon}`;
       const box = statusEl.parentElement;
       box.style.background = weak ? '#fef9c3' : '#dcfce7';
       box.style.borderColor = weak ? '#facc15' : '#16a34a';
@@ -1020,7 +1243,7 @@
       g.drawImage(img, 0, 0, c.width, c.height);
 
       const fs = Math.max(16, Math.round(c.width / 30));      // text grows with the picture
-      const gpsStr = gps.lat ? `LAT: ${gps.lat}  |  LON: ${gps.lon}${gps.acc != null ? `  (±${gps.acc}m)` : ''}` : (captured ? "GPS: Not Available" : "Gallery se upload (GPS nahi)");
+      const gpsStr = gps.lat ? `LAT: ${gps.lat}  |  LON: ${gps.lon}${gps.acc != null ? `  (±${gps.acc}m)` : ''}` : (captured ? "GPS: Not Available" : "গ্যালারি থেকে আপলোড (GPS নেই)");
       const barH = Math.round(fs * 3.9);
       g.fillStyle = "rgba(0, 0, 0, 0.75)";
       g.fillRect(0, c.height - barH, c.width, barH);
@@ -1041,7 +1264,7 @@
           const data = await stampPhoto(f, type === 'before' ? "BEFORE WORK" : "AFTER / RECTIFIED", captured);
           (type === 'before' ? beforeImgs : afterImgs).push(data);
           renderBA();
-        } catch (e) { alert("Photo khul nahi payi. Dobara try karein."); }
+        } catch (e) { alert("ছবি খোলা যায়নি। আবার চেষ্টা করুন।"); }
       }
       event.target.value = '';
     }
@@ -1107,7 +1330,7 @@
           tx.onerror = tx.onabort = () => reject(tx.error);
         });
         return true;
-      } catch (e) { alert("Save nahi hua. Storage full ya blocked hai."); return false; }
+      } catch (e) { alert("সেভ হয়নি। স্টোরেজ ভর্তি অথবা ব্লক করা আছে।"); return false; }
     }
 
     function fillSelect(id, list, placeholder) {
@@ -1160,7 +1383,7 @@
     function addOptRow(key, value = '') {
       const row = document.createElement('div');
       row.className = 'opt-row';
-      row.innerHTML = `<input type="text" value="${esc(value)}" placeholder="Naya option likhein"><button type="button" class="btn btn-danger btn-sm" onclick="this.parentElement.remove()">&#10005;</button>`;
+      row.innerHTML = `<input type="text" value="${esc(value)}" placeholder="নতুন অপশন লিখুন"><button type="button" class="btn btn-danger btn-sm" onclick="this.parentElement.remove()">&#10005;</button>`;
       document.getElementById('list_' + key).appendChild(row);
       if (!value) { row.closest('details').open = true; row.querySelector('input').focus(); }
     }
@@ -1169,7 +1392,7 @@
       const row = document.createElement('div');
       row.className = 'opt-row';
       row.style.flexWrap = 'wrap';
-      row.innerHTML = `<input type="text" class="m-name" value="${esc(m.name)}" placeholder="Mode ka naam" style="flex:1 1 100%;"><select class="m-kind" style="flex:1;"><option value="existing">Existing line</option><option value="poleneed">Naye pole (middle span)</option><option value="new">New line</option></select><label class="check" style="flex:0 0 auto;"><input type="checkbox" class="m-lt"> LT</label><button type="button" class="btn btn-danger btn-sm" onclick="this.parentElement.remove()">&#10005;</button>`;
+      row.innerHTML = `<input type="text" class="m-name" value="${esc(m.name)}" placeholder="মোডের নাম" style="flex:1 1 100%;"><select class="m-kind" style="flex:1;"><option value="existing">বিদ্যমান লাইন</option><option value="poleneed">নতুন পোল (মাঝের স্প্যান)</option><option value="new">নতুন লাইন</option></select><label class="check" style="flex:0 0 auto;"><input type="checkbox" class="m-lt"> LT</label><button type="button" class="btn btn-danger btn-sm" onclick="this.parentElement.remove()">&#10005;</button>`;
       row.querySelector('.m-kind').value = m.kind;
       row.querySelector('.m-lt').checked = !!m.lt;
       document.getElementById('list_modes').appendChild(row);
@@ -1182,28 +1405,28 @@
       document.getElementById('setDesigShow').textContent = PROFILE.designation;
       document.getElementById('setLists').innerHTML = LIST_DEFS.map(([k, title]) =>
         `<details class="opt-box"><summary>${title}</summary><div id="list_${k}"></div><button type="button" class="btn btn-outline btn-sm" onclick="addOptRow('${k}')">+ Add</button></details>`).join('') +
-        `<details class="opt-box"><summary>Survey: Modes</summary><p class="note">Naam mein {KV} likhne par wahan Line Type ka naam aa jata hai. "LT" tick karne par us mode mein line transformer (DTR) se shuru hoti hai.</p><div id="list_modes"></div><button type="button" class="btn btn-outline btn-sm" onclick="addModeRow()">+ Add</button></details>`;
+        `<details class="opt-box"><summary>Survey: Modes</summary><p class="note">নামের মধ্যে {KV} লিখলে সেখানে Line Type-এর নাম বসে যায়। "LT" টিক দিলে সেই মোডে লাইন ট্রান্সফর্মার (DTR) থেকে শুরু হয়।</p><div id="list_modes"></div><button type="button" class="btn btn-outline btn-sm" onclick="addModeRow()">+ Add</button></details>`;
       LIST_DEFS.forEach(([k]) => src[k].forEach(x => addOptRow(k, x)));
       src.surveyModes.forEach(m => addModeRow(m));
     }
 
     function openSettings() { renderSettingsForm(settings); document.getElementById('settingsModal').classList.remove('hidden'); }
     function closeSettings() { document.getElementById('settingsModal').classList.add('hidden'); }
-    function resetSettingsForm() { if (confirm("Saari lists default par laayein? (Save dabane par hi lagega)")) renderSettingsForm(DEFAULTS); }
+    function resetSettingsForm() { if (confirm("সব তালিকা ডিফল্টে ফিরিয়ে আনবেন? (Save চাপলে তবেই কার্যকর হবে)")) renderSettingsForm(DEFAULTS); }
 
     async function saveSettings() {
-      const code = prompt("Option badalne ya jodne ke liye code daalein:");
+      const code = prompt("অপশন বদলাতে বা যোগ করতে কোড দিন:");
       if (code === null) return;
-      if (code.trim() !== SETTINGS_CODE) { alert("Galat code. Kuch nahi badla."); return; }
+      if (code.trim() !== SETTINGS_CODE) { alert("ভুল কোড। কিছুই বদলায়নি।"); return; }
       const next = Object.assign({}, settings);
       ['name', 'designation', 'photo'].forEach(k => delete next[k]);
       for (const [k, title] of LIST_DEFS) {
         const vals = [...new Set([...document.querySelectorAll(`#list_${k} input`)].map(i => i.value.trim()).filter(Boolean))];
-        if (!vals.length && !['feeders', 'surveyFeeders'].includes(k)) { alert(`${title} mein kam se kam ek option rakhein.`); return; }
+        if (!vals.length && !['feeders', 'surveyFeeders'].includes(k)) { alert(`${title}-এ কমপক্ষে একটি অপশন রাখুন।`); return; }
         next[k] = vals;
       }
       const modes = [...document.querySelectorAll('#list_modes .opt-row')].map(r => ({ name: r.querySelector('.m-name').value.trim(), kind: r.querySelector('.m-kind').value, lt: r.querySelector('.m-lt').checked })).filter(m => m.name);
-      if (!modes.length) { alert("Survey Modes mein kam se kam ek mode rakhein."); return; }
+      if (!modes.length) { alert("Survey Modes-এ কমপক্ষে একটি মোড রাখুন।"); return; }
       next.surveyModes = modes;
       if (!await putStorage('wbsedcl_settings', next)) return;
       settings = next;
@@ -1351,7 +1574,7 @@
       let overwrite = false;
       if (currentMaintId) {
         const all = await safeGetStorage('wbsedcl_maint_records');
-        if (all.some(r => r.id === currentMaintId)) overwrite = confirm("OK = isi saved record mein update karein.\nCancel = naya alag record save karein.");
+        if (all.some(r => r.id === currentMaintId)) overwrite = confirm("OK = এই সেভ করা রেকর্ডেই আপডেট করুন।\nCancel = নতুন আলাদা রেকর্ড সেভ করুন।");
       }
       if (overwrite) {
         const ok = await updateStorage('wbsedcl_maint_records', l => {
@@ -1364,13 +1587,13 @@
         currentMaintId = d.id; setEditBanner(d);
       }
       renderSavedMaint();
-      alert(overwrite ? "Record update ho gaya!" : "Record Successfully Saved!");
+      alert(overwrite ? "রেকর্ড আপডেট হয়েছে!" : "রেকর্ড সফলভাবে সেভ হয়েছে!");
     }
 
     function setEditBanner(d) {
       const bn = document.getElementById('editBanner');
       if (!d) { bn.style.display = 'none'; return; }
-      document.getElementById('editBannerText').textContent = `Edit mode: ${[d.feeder, d.maintCategory, d.date].filter(has).join(' | ')} - Save dabane par isi record mein update hoga.`;
+      document.getElementById('editBannerText').textContent = `এডিট মোড: ${[d.feeder, d.maintCategory, d.date].filter(has).join(' | ')} - Save চাপলে এই রেকর্ডেই আপডেট হবে।`;
       bn.style.display = 'block';
     }
     function setSel(id, val) {
@@ -1381,7 +1604,7 @@
     async function editSavedMaint(idx) {
       const list = await safeGetStorage('wbsedcl_maint_records');
       const d = list[idx]; if (!d) return;
-      if (!confirm("Is record ko edit ke liye form mein kholein? Abhi form mein jo bhara hai woh badal jayega.")) return;
+      if (!confirm("এই রেকর্ড এডিটের জন্য ফর্মে খুলবেন? ফর্মে এখন যা ভরা আছে তা বদলে যাবে।")) return;
       const set = (id, x) => { document.getElementById(id).value = x || ''; };
       setSel('feederName', d.feeder);
       set('locationName', d.location);
@@ -1401,7 +1624,7 @@
       const m = String(d.gps || '').split(',').map(x => x.trim());
       if (m.length === 2 && m[0]) {
         currentGPS = { lat: m[0], lon: m[1] };
-        document.getElementById('gpsStatusText').textContent = `GPS (saved): ${m[0]}, ${m[1]}`;
+        document.getElementById('gpsStatusText').textContent = `GPS (সেভ করা): ${m[0]}, ${m[1]}`;
       }
       currentMaintId = d.id; setEditBanner(d);
       switchMainTab('maintenanceSection', document.getElementById('tabMaintBtn'));
@@ -1438,7 +1661,7 @@
     }
 
     async function deleteSavedMaint(idx) {
-      if (!confirm("Kya aap is record ko delete karna chahte hain?")) return;
+      if (!confirm("এই রেকর্ডটি মুছে ফেলতে চান?")) return;
       const all = await safeGetStorage('wbsedcl_maint_records');
       if (all[idx] && all[idx].id === currentMaintId) cancelMaintEdit();
       await updateStorage('wbsedcl_maint_records', l => l.splice(idx, 1));
@@ -1446,7 +1669,7 @@
     }
 
     function resetMaintForm() {
-      if (!confirm("Form clear karein?")) return;
+      if (!confirm("ফর্ম খালি করবেন?")) return;
       document.getElementById('locationName').value = "";
       document.getElementById('bdFaultNote').value = "";
       document.getElementById('bdPrevChk').checked = false;
@@ -1526,7 +1749,7 @@
 
     function goToMyLocation() {
       if (!leafletMap) return;
-      if (!gpsFix) { alert("GPS abhi nahi mila. Location ON karke thoda rukiye."); return; }
+      if (!gpsFix) { alert("GPS এখনও পাওয়া যায়নি। Location চালু করে একটু অপেক্ষা করুন।"); return; }
       showGPSOnMap();
       leafletMap.setView([gpsFix.coords.latitude, gpsFix.coords.longitude], 18);
     }
@@ -1596,7 +1819,7 @@
       redrawCanvas();
     }
     function clearCanvas() {
-      if (!confirm("Poori drawing clear karein? (Saved records delete nahi honge)")) return;
+      if (!confirm("পুরো ড্রয়িং মুছবেন? (সেভ করা রেকর্ড মুছবে না)")) return;
       remember();
       items = [];
       lastPole = null;
@@ -1630,7 +1853,7 @@
         return;
       }
       const pts = items.filter(i => i.ll).map(i => i.ll);
-      if (!pts.length) { alert("Pehle drawing banayein."); return; }
+      if (!pts.length) { alert("আগে ড্রয়িং বানান।"); return; }
       savedView = { c: leafletMap.getCenter(), z: leafletMap.getZoom() };
       leafletMap.invalidateSize();
       leafletMap.fitBounds(L.latLngBounds(pts), { padding: [30, 30], maxZoom: 19, animate: false });
@@ -1683,8 +1906,8 @@
 
     function showHint() {
       const msg = stayFor
-        ? (stayKind === 'cont' ? 'Line jis taraf aage/pichhe jaati hai us disha mein map par tap karein' : 'Stay ki disha mein map par tap karein (jitne chahein)')
-        : movingItem ? 'Nayi jagah par tap karein' : '';
+        ? (stayKind === 'cont' ? 'লাইন যেদিকে সামনে/পিছনে যায় সেই দিকে ম্যাপে ট্যাপ করুন' : 'স্টে-এর দিকে ম্যাপে ট্যাপ করুন (যতগুলো চান)')
+        : movingItem ? 'নতুন জায়গায় ট্যাপ করুন' : '';
       document.getElementById('hintText').textContent = msg;
       document.getElementById('mapHint').style.display = msg ? 'flex' : 'none';
       document.getElementById('stayDone').classList.toggle('hidden', !stayFor);
@@ -1709,8 +1932,8 @@
       el('contCount').textContent = m;
       const rows = (key, name, arr) => arr.map((a, i) =>
         `<div class="opt-row" style="align-items:center;"><span style="font-size:0.8rem; font-weight:700; min-width:50px;">${name} ${i + 1}</span><input type="range" min="0" max="360" value="${(a + 360) % 360}" style="flex:1;" onpointerdown="remember()" oninput="stayAngle(${i}, this.value, '${key}')"><button type="button" class="btn btn-danger btn-sm" onclick="stayDel(${i}, '${key}')">&#10005;</button></div>`).join('');
-      box.innerHTML = (n ? '<label>Stay ki side (slider se badlein)</label>' + rows('stays', 'Stay', it.stays) : '') +
-        (m ? '<label>More line arrow ki side (slider se badlein)</label>' + rows('cont', 'Arrow', it.cont) : '');
+      box.innerHTML = (n ? '<label>স্টে-এর দিক (স্লাইডার দিয়ে বদলান)</label>' + rows('stays', 'Stay', it.stays) : '') +
+        (m ? '<label>More line তীরের দিক (স্লাইডার দিয়ে বদলান)</label>' + rows('cont', 'Arrow', it.cont) : '');
     }
     function stayAngle(i, v, key = 'stays') {
       const it = sheet.item, a = Number(v);
@@ -1807,7 +2030,7 @@
     }
 
     // ---- Pole form ----
-    const POLE_TYPES = [['SP', 'SP'], ['DP', 'DP'], ['3POLE', '3 Pole'], ['4POLE', '4 Pole'], ['DTR', 'DTR'], ['TRAPPING', 'Trapping'], ['TEXT', 'Sirf Text']];
+    const POLE_TYPES = [['SP', 'SP'], ['DP', 'DP'], ['3POLE', '3 Pole'], ['4POLE', '4 Pole'], ['DTR', 'DTR'], ['TRAPPING', 'Trapping'], ['TEXT', 'শুধু টেক্সট']];
     const el = id => document.getElementById(id);
 
     let lastWire = 'Wire', lastWireDetail = '';
@@ -1844,9 +2067,9 @@
     const llText = ll => `${ll.lat.toFixed(6)}, ${ll.lng.toFixed(6)}`;
 
     function useGPSForPole() {
-      if (!gpsFix) { alert("GPS abhi nahi mila. Location ON karke thoda rukiye."); return; }
+      if (!gpsFix) { alert("GPS এখনও পাওয়া যায়নি। Location চালু করে একটু অপেক্ষা করুন।"); return; }
       const c = gpsFix.coords;
-      if (c.accuracy > 10 && !confirm(`GPS weak hai (±${Math.round(c.accuracy)} m). Phir bhi lagayein?`)) return;
+      if (c.accuracy > 10 && !confirm(`GPS দুর্বল (±${Math.round(c.accuracy)} মি.)। তবুও বসাবেন?`)) return;
       el('sheetLL').value = `${c.latitude.toFixed(6)}, ${c.longitude.toFixed(6)}`;
       el('sheetShowLL').checked = true;
     }
@@ -1857,10 +2080,10 @@
       const newMode = curMode().kind !== 'existing';
       let metres = null, label = 'আগের পোল থেকে দূরত্ব (meter)';
       if (s.kind === 'new' && items.includes(lastPole)) metres = metresOf(lastPole.ll, s.ll);
-      if (s.kind === 'split') { metres = metresOf(s.line.a.ll, s.ll); label = `Pehle pole se doori (meter), poora span ${s.line.span || '-'}`; }
+      if (s.kind === 'split') { metres = metresOf(s.line.a.ll, s.ll); label = `আগের পোল থেকে দূরত্ব (মিটার), মোট স্প্যান ${s.line.span || '-'}`; }
       if (isEdit) {
         s.incoming = items.find(l => l.type === 'LINE' && l.b === item) || items.find(l => l.type === 'LINE' && l.a === item);
-        if (s.incoming) { metres = s.incoming.metres; label = 'Line ki doori (meter)'; }
+        if (s.incoming) { metres = s.incoming.metres; label = 'লাইনের দূরত্ব (মিটার)'; }
       }
       s.auto = metres === null ? '' : String(metres);
 
@@ -1916,7 +2139,7 @@
       const s = sheet, note = el('sheetNote').value.trim(), angle = Number(el('sheetAngle').value);
       const typed = el('sheetSpan').value.trim();
       const metres = Math.max(0, Math.round(Number(typed) || 0)), manual = typed !== s.auto;
-      if (s.type === 'TEXT' && !note) { alert("Text likhein."); return; }
+      if (s.type === 'TEXT' && !note) { alert("টেক্সট লিখুন।"); return; }
       const lt = isLT(), no = el('sheetNo').value.trim(), kva = s.type === 'DTR' ? el('sheetKva').value.trim() : '', cons = collectCons();
       const wireInfo = Object.assign(lt ? { wire: s.wire, wireDetail: el('sheetWireDetail').value.trim() } : {}, { special: el('sheetSpecial').checked, tag: el('sheetSpecialTag').value.trim(), grp: Number(el('sheetGrp').value) });
       if (s.kind !== 'edit' && !el('sheetSpanWrap').classList.contains('hidden')) setGrp(wireInfo.grp);
@@ -1926,7 +2149,7 @@
       let newLL = null;
       if (s.type !== 'TEXT' && llValue !== s.llStart) {
         const m = llValue.match(/^(-?\d+(?:\.\d+)?)\s*[, ]\s*(-?\d+(?:\.\d+)?)$/);
-        if (!m || Math.abs(m[1]) > 90 || Math.abs(m[2]) > 180) { alert("Lat, Long aise likhein: 24.288288, 87.946541"); return; }
+        if (!m || Math.abs(m[1]) > 90 || Math.abs(m[2]) > 180) { alert("Lat, Long এইভাবে লিখুন: 24.288288, 87.946541"); return; }
         newLL = L.latLng(Number(m[1]), Number(m[2]));
       }
       remember();
@@ -2285,11 +2508,11 @@
       listenCompass();
       if (DO && typeof DO.requestPermission === 'function') {
         return DO.requestPermission().then(res => {
-          if (fromButton) alert(res === 'granted' ? "Compass ON hai. Phone ghumane par disha badlegi." : "Compass ki permission nahi mili.");
+          if (fromButton) alert(res === 'granted' ? "Compass চালু আছে। ফোন ঘোরালে দিক বদলাবে।" : "Compass-এর অনুমতি পাওয়া যায়নি।");
           return res === 'granted';
         }).catch(() => false);
       }
-      if (fromButton) alert("Compass ON hai. Phone ghumane par disha badlegi.");
+      if (fromButton) alert("Compass চালু আছে। ফোন ঘোরালে দিক বদলাবে।");
       return Promise.resolve(true);
     }
     function enableMobileCompass() { startCompass(true); }
@@ -2389,7 +2612,7 @@
         tctx.globalAlpha = 0.8;
         const complete = await drawMapBehind(tctx, W, H, tx, ty, k);
         tctx.globalAlpha = 1;
-        if (!complete) alert("Map poora load nahi hua. Internet check karke dobara Save / Print karein.");
+        if (!complete) alert("ম্যাপ পুরোপুরি লোড হয়নি। ইন্টারনেট দেখে আবার Save / Print করুন।");
       }
 
       const screenCtx = ctx, screenItems = items, sel = selectedIndex;
@@ -2414,7 +2637,7 @@
       prev.src = attachedDrawingBase64;
       prev.style.display = 'block';
       document.getElementById('removeDrawBtn').classList.remove('hidden');
-      alert("Drawing Maintenance Report mein attach ho gayi hai!");
+      alert("ড্রয়িং Maintenance রিপোর্টে অ্যাটাচ হয়েছে!");
       switchMainTab('maintenanceSection', document.getElementById('tabMaintBtn'));
     }
 
@@ -2462,7 +2685,7 @@
       const b = el('editTag');
       if (!b) return;
       b.style.display = currentRecordId ? 'block' : 'none';
-      b.textContent = currentRecordId ? 'Saved drawing khuli hai. Save dabane par wahi record update ho sakta hai (ya naya record bhi ban sakta hai).' : '';
+      b.textContent = currentRecordId ? 'সেভ করা ড্রয়িং খোলা আছে। Save চাপলে সেই রেকর্ডই আপডেট করা যাবে (অথবা নতুন রেকর্ডও বানানো যাবে)।' : '';
     }
     function applySurveyData(d, fit, recordId) {
       el('surveyFeeder').value = d.feeder || '';
@@ -2497,7 +2720,7 @@
 
     async function saveSurveyOnly() {
       let overwrite = false;
-      if (currentRecordId) overwrite = confirm("Ye saved drawing khuli hai.\n\nOK = isi saved drawing ko update karein\nCancel = naye record ke roop mein save karein");
+      if (currentRecordId) overwrite = confirm("এই সেভ করা ড্রয়িং খোলা আছে।\n\nOK = এই সেভ করা ড্রয়িংই আপডেট করুন\nCancel = নতুন রেকর্ড হিসেবে সেভ করুন");
       const imgData = await exportCanvasWhiteBG();
       const rec = {
         date: new Date().toLocaleString('en-IN'),
@@ -2519,7 +2742,7 @@
       updateEditTag();
       scheduleDraft();
       renderSavedSurveys();
-      alert(usedId === newId ? "Survey Drawing Saved!" : "Saved drawing update ho gayi!");
+      alert(usedId === newId ? "সার্ভে ড্রয়িং সেভ হয়েছে!" : "সেভ করা ড্রয়িং আপডেট হয়েছে!");
     }
 
     async function renderSavedSurveys() {
@@ -2545,8 +2768,8 @@
 
     async function openSavedSurvey(idx) {
       const list = await safeGetStorage('wbsedcl_survey_records'), rec = list[idx];
-      if (!rec || !rec.data) { alert("Ye purani drawing hai, sirf print ho sakti hai."); return; }
-      if (items.length && !confirm("Abhi map par jo drawing hai wo hat jayegi. Agar usey save nahi kiya to pehle Save karein.\n\nSaved drawing kholein?")) return;
+      if (!rec || !rec.data) { alert("এটি পুরনো ড্রয়িং, শুধু প্রিন্ট করা যাবে।"); return; }
+      if (items.length && !confirm("ম্যাপে এখন যে ড্রয়িং আছে তা সরে যাবে। সেভ না করে থাকলে আগে Save করুন।\n\nসেভ করা ড্রয়িং খুলবেন?")) return;
       applySurveyData(rec.data, true, rec.id);
       el('leafletMap').scrollIntoView({ behavior: 'smooth', block: 'center' });
     }
@@ -2650,7 +2873,7 @@
       t.textAlign = 'left'; t.fillText(`${meta.feeder || ''} (${meta.lineType || ''}) | ${meta.mode || ''}`, TM, 14);
       t.textAlign = 'right'; t.fillText(`Page ${n}/${N}   Row ${r + 1} Col ${c + 1}   N \u2191`, P.PW - TM, 14);
       t.font = '9px sans-serif'; t.textAlign = 'left'; t.fillText(FOOTER_SIGNATURE, TM, P.PH - 6);
-      t.textAlign = 'right'; t.fillText('Jodne ke liye dashed line aur + nishan milayein', P.PW - TM, P.PH - 6);
+      t.textAlign = 'right'; t.fillText('জোড়ার জন্য ড্যাশ লাইন ও + চিহ্ন মেলান', P.PW - TM, P.PH - 6);
       t.font = 'bold 10px sans-serif';
       const dash = (x1, y1, x2, y2) => { t.beginPath(); t.setLineDash([6, 5]); t.moveTo(x1, y1); t.lineTo(x2, y2); t.stroke(); t.setLineDash([]); };
       const plus = (x, y) => { t.beginPath(); t.moveTo(x - 7, y); t.lineTo(x + 7, y); t.moveTo(x, y - 7); t.lineTo(x, y + 7); t.stroke(); };
@@ -2687,9 +2910,9 @@
       t.fillStyle = '#000'; t.font = 'bold 16px sans-serif'; t.textAlign = 'left';
       t.fillText(`JOD NAKSHA - ${meta.feeder || ''} (${meta.lineType || ''})`, TM, 30);
       t.font = '11px sans-serif';
-      t.fillText(`Drawing ${N} A4 pages mein hai. Pages upar se neeche, left se right ginein. Har page ke kinare par 16 mm ka hissa dusre page ke saath common hai.`, TM, 48);
-      t.fillText(`Print scale: seedhi line mein ek page par lagbhag ${printSpan === 'auto' ? P.autoPer : printSpan} pole${printSpan === 'auto' ? ' (auto)' : ''}. Drawing jaisi banayi gayi waisi hi hai.`, TM, 76);
-      t.fillText('Pages jodne ke liye: kinare ki dashed line aur + nishan dono page par milayein. Page par likha "Page n" bata deta hai agla page kaunsa hai.', TM, 62);
+      t.fillText(`ড্রয়িং ${N}টি A4 পাতায় আছে। পাতা ওপর থেকে নিচে, বাঁ থেকে ডানে গুনুন। প্রতিটি পাতার কিনারায় ১৬ মিমি অংশ পাশের পাতার সাথে এক।`, TM, 48);
+      t.fillText(`প্রিন্ট স্কেল: সোজা লাইনে এক পাতায় প্রায় ${printSpan === 'auto' ? P.autoPer : printSpan}টি পোল${printSpan === 'auto' ? ' (auto)' : ''}। ড্রয়িং যেমন আঁকা হয়েছে তেমনই আছে।`, TM, 76);
+      t.fillText('পাতা জোড়ার জন্য: কিনারার ড্যাশ লাইন ও + চিহ্ন দুই পাতায় মেলান। পাতায় লেখা "Page n" দেখে বোঝা যায় পাশের পাতা কোনটি।', TM, 62);
       const aw = P.IW, ah = P.IH - 80, s = Math.min(aw / P.Wd, ah / P.Hd), X0 = TM + (aw - P.Wd * s) / 2, Y0 = TM + 70;
       t.save();
       t.translate(X0, Y0); t.scale(s * P.Z, s * P.Z);
@@ -2742,14 +2965,14 @@
       let complete = true;
       const imgs = N > 1 ? [renderOverview(P, placed, pageNo, meta, N)] : [];
       for (const [r, c, n] of order) {
-        busy(`Page ${n}/${N} ban raha hai...`);
+        busy(`Page ${n}/${N} তৈরি হচ্ছে...`);
         await new Promise(res => setTimeout(res, 20));
         const out = await renderTilePage(P, placed, r, c, n, N, pageNo, meta, ratio, withMap, cache);
         imgs.push(out.url); complete = complete && out.complete;
       }
       cache.clear();
       busy();
-      if (!complete) alert("Map kuch jagah poora load nahi hua. Internet check karke dobara print karein.");
+      if (!complete) alert("ম্যাপ কিছু জায়গায় পুরোপুরি লোড হয়নি। ইন্টারনেট দেখে আবার প্রিন্ট করুন।");
       document.getElementById('printArea').innerHTML = imgs.map(u => `<div class="tile-page"><img src="${u}"></div>`).join('') +
         (sumHtml ? `<div class="tile-sum"><div class="print-header"><h2>WBSEDCL</h2><p>BHADRAPUR 33/11 KV SUB STATION - LINE SURVEY DRAWING</p></div>${sumHtml}<div class="print-footer">${FOOTER_SIGNATURE}</div></div>` : '');
       await Promise.all([...document.querySelectorAll('#printArea img')].map(i => i.decode().catch(() => {})));
@@ -2767,7 +2990,7 @@
       if (list && list.length) {
         const P = planPrint(list, printSpan), pages = P ? P.cols * P.rows : 1;
         if (P && pages > 1) {
-          if (confirm(`Drawing ek A4 page par ${printSpan === 'auto' ? 'auto scale (sab text padhne layak)' : printSpan + ' pole'} ke hisaab se badi hai.\n\nOK = A4 ke lagbhag ${pages} pages mein print (seedhi line mein ek page par lagbhag ${printSpan === 'auto' ? P.autoPer : printSpan} pole), jodne ke nishan ke saath.\nCancel = ek page mein chhota karke print.`)) {
+          if (confirm(`ড্রয়িং এক A4 পাতায় ${printSpan === 'auto' ? 'auto স্কেলে (সব লেখা পড়ার মতো)' : printSpan + ' পোল'} হিসাবে বড়।\n\nOK = প্রায় ${pages}টি A4 পাতায় প্রিন্ট (সোজা লাইনে এক পাতায় প্রায় ${printSpan === 'auto' ? P.autoPer : printSpan}টি পোল), জোড়ার চিহ্নসহ।\nCancel = এক পাতায় ছোট করে প্রিন্ট।`)) {
             return printTiled(P, meta, summaryHtml(customImg ? customSum : getSummary()));
           }
         }
@@ -2800,7 +3023,7 @@
     }
 
     async function deleteSavedSurvey(idx) {
-      if (!confirm("Drawing delete karein?")) return;
+      if (!confirm("ড্রয়িং মুছবেন?")) return;
       const gone = (await safeGetStorage('wbsedcl_survey_records'))[idx];
       await updateStorage('wbsedcl_survey_records', l => l.splice(idx, 1));
       if (gone && gone.id === currentRecordId) { currentRecordId = null; updateEditTag(); scheduleDraft(); }
