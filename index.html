@@ -955,16 +955,19 @@
       showGPSOnMap();
     }
 
+    // The blue ring is only a hint: never bigger than 40 m on screen, so a weak GPS fix does not cover the map or make it heavy to move
+    const ringR = a => Math.max(5, Math.min(a || 20, 40));
+
     function showGPSOnMap() {
       if (!leafletMap || !gpsFix) return;
       const c = gpsFix.coords, at = [c.latitude, c.longitude];
       try {
         if (!gpsDot) {
-          gpsRing = L.circle(at, { radius: c.accuracy, weight: 1, fillOpacity: 0.12 }).addTo(leafletMap);
-          gpsDot = L.circleMarker(at, { radius: 7, color: '#fff', weight: 2, fillColor: '#2563eb', fillOpacity: 1 }).addTo(leafletMap);
+          gpsRing = L.circle(at, { radius: ringR(c.accuracy), weight: 1, fillOpacity: 0.10, interactive: false }).addTo(leafletMap);
+          gpsDot = L.circleMarker(at, { radius: 7, color: '#fff', weight: 2, fillColor: '#2563eb', fillOpacity: 1, interactive: false }).addTo(leafletMap);
         } else {
           gpsDot.setLatLng(at);
-          gpsRing.setLatLng(at).setRadius(c.accuracy);
+          gpsRing.setLatLng(at).setRadius(ringR(c.accuracy));
         }
         // Do not shift the map under an existing drawing
         if (gpsRecentre && !items.length) {

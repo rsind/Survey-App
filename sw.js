@@ -1,4 +1,4 @@
-const CACHE = 'bhadrapur-v26';
+const CACHE = 'bhadrapur-v27';
 const FILES = ['./', 'index.html', 'manifest.webmanifest', 'vendor/leaflet.js', 'vendor/leaflet.css', 'icons/icon2-192.png', 'icons/icon2-512.png', 'icons/profile.jpg'];
 
 self.addEventListener('install', e => {
