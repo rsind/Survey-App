@@ -910,6 +910,7 @@
        PHONE GPS LOCATION & PHOTO STAMPING
     ========================================================================= */
     // Live GPS: keeps reading while the app is open and keeps the most accurate recent fix
+    const GPS_TARGET = 3;   // metres: the app waits for this accuracy and always keeps the best reading
     let gpsWatchId = null, gpsFix = null, gpsRecentre = true, gpsDot = null, gpsRing = null;
 
     function fetchPhoneGPS(keep = false) {
@@ -946,12 +947,12 @@
       currentGPS = { lat: c.latitude.toFixed(6), lon: c.longitude.toFixed(6), acc: acc };
 
       const statusEl = document.getElementById('gpsStatusText');
-      const weak = acc > 30;
-      statusEl.textContent = `${weak ? 'GPS weak, rukiye' : 'GPS Active'}: Lat ${currentGPS.lat}, Lon ${currentGPS.lon} (±${acc} m)`;
+      const weak = acc > GPS_TARGET;
+      statusEl.textContent = `${weak ? `GPS ±${GPS_TARGET} m ka wait (abhi ±${acc} m)` : `GPS Locked ±${acc} m`}: Lat ${currentGPS.lat}, Lon ${currentGPS.lon}`;
       const box = statusEl.parentElement;
-      box.style.background = weak ? '#fef9c3' : '';
-      box.style.borderColor = weak ? '#facc15' : '';
-      box.style.color = weak ? '#854d0e' : '';
+      box.style.background = weak ? '#fef9c3' : '#dcfce7';
+      box.style.borderColor = weak ? '#facc15' : '#16a34a';
+      box.style.color = weak ? '#854d0e' : '#166534';
       showGPSOnMap();
     }
 
@@ -972,7 +973,7 @@
         // Do not shift the map under an existing drawing
         if (gpsRecentre && !items.length) {
           leafletMap.setView(at, 18);
-          if (c.accuracy <= 30) gpsRecentre = false;
+          if (c.accuracy <= GPS_TARGET) gpsRecentre = false;
         }
       } catch (e) {}
     }
@@ -992,6 +993,11 @@
 
     // Last known GPS, or a quick fresh reading if the app has none yet
     async function gpsForStamp() {
+      // Photo: wait up to 8 s for the target accuracy, then use the best reading so far
+      for (let i = 0; i < 16 && !(currentGPS.lat && currentGPS.acc <= GPS_TARGET); i++) {
+        if (!currentGPS.lat && i >= 12) break;
+        await new Promise(r => setTimeout(r, 500));
+      }
       if (currentGPS.lat) return currentGPS;
       try {
         const pos = await new Promise((ok, no) => navigator.geolocation.getCurrentPosition(ok, no, { enableHighAccuracy: true, timeout: 6000, maximumAge: 60000 }));
@@ -1837,7 +1843,7 @@
     function useGPSForPole() {
       if (!gpsFix) { alert("GPS abhi nahi mila. Location ON karke thoda rukiye."); return; }
       const c = gpsFix.coords;
-      if (c.accuracy > 30 && !confirm(`GPS weak hai (±${Math.round(c.accuracy)} m). Phir bhi lagayein?`)) return;
+      if (c.accuracy > 10 && !confirm(`GPS weak hai (±${Math.round(c.accuracy)} m). Phir bhi lagayein?`)) return;
       el('sheetLL').value = `${c.latitude.toFixed(6)}, ${c.longitude.toFixed(6)}`;
       el('sheetShowLL').checked = true;
     }
