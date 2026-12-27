@@ -251,6 +251,18 @@
       pointer-events: none;
     }
     #surveyCanvas.map-mode { pointer-events: none; }
+    /* Faint graph lines on the map: only a guide for drawing straight lines (never printed or saved) */
+    #gridLayer {
+      position: absolute; inset: 0; z-index: 1; pointer-events: none; display: none;
+      background-image:
+        linear-gradient(to right, rgba(15,23,42,0.30) 1px, transparent 1px),
+        linear-gradient(to bottom, rgba(15,23,42,0.30) 1px, transparent 1px),
+        linear-gradient(to right, rgba(15,23,42,0.12) 1px, transparent 1px),
+        linear-gradient(to bottom, rgba(15,23,42,0.12) 1px, transparent 1px);
+      background-size: 200px 200px, 200px 200px, 40px 40px, 40px 40px;
+      background-position: center center;
+    }
+    #gridLayer.on { display: block; }
 
     .map-bar { display: grid; grid-template-columns: repeat(4, 1fr); gap: 4px; padding: 5px; background: #f1f5f9; border-bottom: 1px solid var(--border); }
     .map-bar .btn { padding: 4px; min-height: 40px; font-size: 0.74rem; line-height: 1.15; }
@@ -652,6 +664,7 @@
             <button type="button" class="btn btn-outline" onclick="startNewLine()">New Line</button>
             <button type="button" class="btn btn-outline" onclick="undoCanvas()">Undo</button>
             <button type="button" class="btn btn-outline" id="zoomBtn" onclick="toggleDrawZoom()">Zoom Drawing</button>
+            <button type="button" class="btn btn-outline" id="gridBtn" onclick="toggleGrid()">Grid: ON</button>
             <button type="button" class="btn btn-outline" onclick="enableMobileCompass()">Compass</button>
             <button type="button" class="btn btn-dark" id="fullBtn" onclick="toggleFullscreen()">Full Screen</button>
           </div>
@@ -662,6 +675,7 @@
           <div id="mapHint" style="display:none;"><span id="hintText"></span><button type="button" id="stayDone" class="btn btn-primary btn-sm hidden" onclick="endStay()">Stay Done</button></div>
           <div class="map-area">
             <div id="leafletMap" class="visible plain interactive"></div>
+            <div id="gridLayer"></div>
             <canvas id="surveyCanvas"></canvas>
             <div class="compass-badge" id="compassBadge">
               N (Uttar)<br><span id="compassDeg">0°</span>
@@ -1583,6 +1597,18 @@
 
     // ---- Zoom to the whole drawing and back ----
     let savedView = null;
+    // Graph lines: a light guide on the map so lines can be drawn straight
+    function applyGrid(on) {
+      el('gridLayer').classList.toggle('on', on);
+      const b = el('gridBtn'); b.textContent = on ? 'Grid: ON' : 'Grid: OFF';
+      b.classList.toggle('btn-dark', on); b.classList.toggle('btn-outline', !on);
+    }
+    function toggleGrid() {
+      const on = !el('gridLayer').classList.contains('on');
+      applyGrid(on);
+      try { localStorage.setItem('gridOn', on ? '1' : '0'); } catch (e) {}
+    }
+
     function toggleDrawZoom() {
       if (!leafletMap) return;
       const btn = el('zoomBtn');
@@ -2773,6 +2799,7 @@
        INIT ON LOAD
     ========================================================================= */
     window.addEventListener('load', async () => {
+      try { applyGrid(localStorage.getItem('gridOn') !== '0'); } catch (e) { applyGrid(true); }
       await loadSettings();
       fetchPhoneGPS();
       initMap();
