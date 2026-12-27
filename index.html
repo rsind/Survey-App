@@ -3,10 +3,16 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-  <meta name="theme-color" content="#0f172a" />
+  <meta name="theme-color" content="#0b192c" />
   <meta name="mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="description" content="Field maintenance reporting and 11KV/33KV/LT line survey drawing app for WBSEDCL Bhadrapur 33/11 KV Sub Station." />
   <title>WBSEDCL - Bhadrapur 33/11 KV Sub Station</title>
+
+  <!-- Typography (graceful system fallback when offline) -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@500;600&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
 
   <!-- Leaflet Map CSS -->
   <link rel="stylesheet" href="vendor/leaflet.css" />
@@ -16,211 +22,614 @@
 
   <style>
     :root {
-      --primary: #0f172a;
-      --accent: #2563eb;
-      --success: #16a34a;
+      --primary: #0b192c;
+      --primary-hover: #152a45;
+      --accent: #1d4ed8;
+      --accent-hover: #1e40af;
+      --accent-soft: #eff6ff;
+      --accent-ring: rgba(29, 78, 216, 0.16);
+      --success: #15803d;
+      --success-hover: #166534;
+      --success-soft: #f0fdf4;
+      --success-border: #bbf7d0;
+      --warn-text: #92400e;
+      --warn-soft: #fffbeb;
+      --warn-border: #fde68a;
       --danger: #dc2626;
-      --bg: #f1f5f9;
+      --danger-hover: #b91c1c;
+      --danger-soft: #fef2f2;
+      --danger-border: #fecaca;
+      --bg: #f3f5f8;
       --card: #ffffff;
-      --border: #cbd5e1;
-      --text: #1e293b;
+      --surface-muted: #f8fafc;
+      --border: #e2e8f0;
+      --border-strong: #cbd5e1;
+      --text: #0f172a;
+      --text-secondary: #475569;
+      --text-muted: #64748b;
+      --radius-sm: 8px;
+      --radius-md: 10px;
+      --radius-lg: 14px;
+      --radius-xl: 18px;
+      --shadow-xs: 0 1px 2px rgba(15, 23, 42, 0.04);
+      --shadow-sm: 0 2px 8px rgba(15, 23, 42, 0.05), 0 1px 2px rgba(15, 23, 42, 0.03);
+      --shadow-lg: 0 20px 44px rgba(11, 25, 44, 0.18), 0 4px 12px rgba(11, 25, 44, 0.08);
+      --ease: cubic-bezier(0.16, 1, 0.3, 1);
+      --font-sans: 'Plus Jakarta Sans', system-ui, -apple-system, 'Segoe UI', sans-serif;
+      --font-mono: 'IBM Plex Mono', ui-monospace, SFMono-Regular, monospace;
     }
 
-    * { box-sizing: border-box; margin: 0; padding: 0; font-family: system-ui, -apple-system, sans-serif; }
-    body { background: var(--bg); color: var(--text); padding-bottom: 40px; }
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
 
-    /* Header */
-    header {
-      background: var(--primary);
-      color: #fff;
-      text-align: center;
-      padding: 14px 10px;
+    html { -webkit-tap-highlight-color: transparent; }
+
+    body {
+      font-family: var(--font-sans);
+      background: var(--bg);
+      color: var(--text);
+      font-size: 14.5px;
+      line-height: 1.5;
+      min-height: 100vh;
+      min-height: 100dvh;
+      display: flex;
+      flex-direction: column;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    button, input, select, textarea { font-family: inherit; }
+
+    :focus-visible {
+      outline: 2px solid var(--accent);
+      outline-offset: 2px;
+    }
+
+    /* ================= TOP APP BAR ================= */
+    .app-topbar {
       position: sticky;
       top: 0;
       z-index: 100;
-      box-shadow: 0 2px 6px rgba(0,0,0,0.2);
+      background: rgba(11, 25, 44, 0.96);
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+      border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+      color: #fff;
     }
-    header h1 { font-size: 1.35rem; letter-spacing: 1px; font-weight: 800; }
-    header p { font-size: 0.85rem; color: #cbd5e1; margin-top: 2px; font-weight: 600; }
 
-    /* Main Tabs */
+    header.topbar-inner {
+      max-width: 1240px;
+      margin: 0 auto;
+      height: 58px;
+      padding: 0 14px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+      background: transparent;
+      box-shadow: none;
+      position: static;
+      text-align: left;
+    }
+
+    .brand-lockup {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      min-width: 0;
+      flex-shrink: 0;
+    }
+
+    .brand-mark {
+      width: 34px;
+      height: 34px;
+      border-radius: 9px;
+      background: rgba(255, 255, 255, 0.1);
+      border: 1px solid rgba(255, 255, 255, 0.16);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: #93c5fd;
+      flex-shrink: 0;
+    }
+
+    .brand-text h1 {
+      font-size: 1rem;
+      font-weight: 800;
+      letter-spacing: 0.04em;
+      line-height: 1.1;
+      color: #ffffff;
+      white-space: nowrap;
+    }
+
+    .brand-text p {
+      display: none;
+      font-size: 0.72rem;
+      color: rgba(226, 232, 240, 0.78);
+      font-weight: 500;
+      margin-top: 2px;
+      white-space: nowrap;
+    }
+
+    /* Segmented Tabs inside top bar on desktop, compact strip on mobile */
     .main-tabs {
       display: flex;
-      background: #fff;
-      border-bottom: 2px solid var(--border);
-      position: sticky;
-      top: 64px;
-      z-index: 99;
-    }
-    .main-tab-btn {
-      flex: 1;
-      padding: 12px;
-      border: none;
-      background: #fff;
-      font-size: 0.95rem;
-      font-weight: 700;
-      color: #475569;
-      cursor: pointer;
-      border-bottom: 3px solid transparent;
-    }
-    .main-tab-btn.active {
-      color: var(--accent);
-      border-bottom: 3px solid var(--accent);
-      background: #eff6ff;
+      background: rgba(255, 255, 255, 0.09);
+      border: 1px solid rgba(255, 255, 255, 0.1);
+      border-radius: 10px;
+      padding: 3px;
+      gap: 3px;
     }
 
-    /* Container & Cards */
-    .container { max-width: 900px; margin: 12px auto; padding: 0 10px; }
+    .main-tab-btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 7px;
+      padding: 7px 16px;
+      min-height: 34px;
+      border: none;
+      border-radius: 7px;
+      background: transparent;
+      color: rgba(226, 232, 240, 0.82);
+      font-size: 0.82rem;
+      font-weight: 600;
+      letter-spacing: 0.01em;
+      cursor: pointer;
+      white-space: nowrap;
+      flex-shrink: 0;
+      transition: background 160ms var(--ease), color 160ms var(--ease), transform 120ms var(--ease);
+    }
+
+    .main-tab-btn:hover { color: #ffffff; background: rgba(255, 255, 255, 0.08); }
+    .main-tab-btn.active {
+      background: #ffffff;
+      color: var(--primary);
+      font-weight: 700;
+      box-shadow: 0 1px 3px rgba(0, 0, 0, 0.22);
+    }
+
+    .main-tab-btn svg { width: 15px; height: 15px; flex-shrink: 0; }
+
+    /* Profile / Settings button */
+    #profileBtn {
+      position: relative;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      width: 40px;
+      height: 40px;
+      border-radius: 50%;
+      border: 1.5px solid rgba(255, 255, 255, 0.28);
+      padding: 0;
+      background: #1e293b;
+      cursor: pointer;
+      flex-shrink: 0;
+      transition: border-color 160ms var(--ease), transform 150ms var(--ease);
+    }
+    #profileBtn:hover { border-color: rgba(255, 255, 255, 0.7); transform: scale(1.03); }
+    #profileBtn:active { transform: scale(0.96); }
+    #profileBtn img { width: 100%; height: 100%; border-radius: 50%; object-fit: cover; display: block; }
+    #profileBtn .gear {
+      position: absolute;
+      right: -3px;
+      bottom: -3px;
+      width: 17px;
+      height: 17px;
+      border-radius: 50%;
+      background: var(--accent);
+      color: #fff;
+      font-size: 10px;
+      line-height: 15px;
+      text-align: center;
+      border: 1.5px solid var(--primary);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    /* Mobile tab bar row sits cleanly beneath header */
+    .mobile-tabs-bar {
+      display: none;
+      background: #ffffff;
+      border-bottom: 1px solid var(--border);
+      padding: 6px 12px;
+      position: sticky;
+      top: 58px;
+      z-index: 99;
+    }
+
+    /* ================= LAYOUT CONTAINER ================= */
+    .container {
+      width: 100%;
+      max-width: 1240px;
+      margin: 0 auto;
+      padding: 18px 16px 28px;
+      flex: 1;
+    }
+
+    .section-heading {
+      display: flex;
+      align-items: baseline;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 6px 16px;
+      margin-bottom: 14px;
+      padding: 0 2px;
+    }
+    .section-heading h2 {
+      font-size: 1.15rem;
+      font-weight: 800;
+      letter-spacing: -0.02em;
+      color: var(--primary);
+    }
+    .section-heading .sub-meta {
+      font-size: 0.78rem;
+      font-weight: 500;
+      color: var(--text-muted);
+    }
+
     .section { display: none; }
-    .section.active { display: block; }
+    .section.active { display: block; animation: fadeIn 180ms var(--ease); }
+
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(4px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    @keyframes sheetIn {
+      from { opacity: 0; transform: translateY(12px) scale(0.98); }
+      to { opacity: 1; transform: translateY(0) scale(1); }
+    }
+
+    /* Responsive 2-column workspace grids */
+    .maint-layout {
+      display: grid;
+      grid-template-columns: minmax(0, 1.12fr) minmax(0, 0.88fr);
+      gap: 16px;
+      align-items: start;
+    }
+    .maint-col { display: flex; flex-direction: column; gap: 16px; min-width: 0; }
+
+    .survey-layout {
+      display: grid;
+      grid-template-columns: minmax(0, 1.55fr) minmax(300px, 0.85fr);
+      gap: 16px;
+      align-items: start;
+    }
+    .survey-side { display: flex; flex-direction: column; gap: 16px; min-width: 0; }
+
+    .survey-details-grid {
+      display: grid;
+      grid-template-columns: 1.2fr 0.8fr 1.4fr;
+      gap: 12px;
+      align-items: end;
+    }
+    .survey-details-grid .form-group { margin-bottom: 0; }
+
+    /* ================= CARDS ================= */
     .card {
       background: var(--card);
       border: 1px solid var(--border);
-      border-radius: 10px;
-      padding: 14px;
-      margin-bottom: 14px;
-      box-shadow: 0 1px 3px rgba(0,0,0,0.06);
+      border-radius: var(--radius-lg);
+      padding: 18px;
+      box-shadow: var(--shadow-xs);
     }
+    .card-tight { padding: 12px; }
+    .survey-details-card { margin-bottom: 16px; }
+    .full-span-card { margin-top: 16px; }
+
     .card-title {
-      font-size: 1rem;
+      font-size: 0.92rem;
       font-weight: 700;
-      margin-bottom: 10px;
-      padding-bottom: 6px;
+      letter-spacing: -0.01em;
+      margin-bottom: 14px;
+      padding-bottom: 10px;
       border-bottom: 1px solid var(--border);
       color: var(--primary);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
     }
 
-    /* Form Controls */
-    .form-group { margin-bottom: 12px; }
-    label { display: block; font-size: 0.82rem; font-weight: 700; margin-bottom: 4px; color: #334155; }
-    input[type="text"], select, textarea {
+    /* ================= FORM CONTROLS ================= */
+    .form-group { margin-bottom: 14px; }
+    .form-group:last-child { margin-bottom: 0; }
+
+    label {
+      display: block;
+      font-size: 0.78rem;
+      font-weight: 600;
+      margin-bottom: 6px;
+      color: var(--text-secondary);
+      letter-spacing: 0.005em;
+    }
+
+    input[type="text"], input[type="number"], select, textarea {
       width: 100%;
-      padding: 10px;
-      border: 1px solid var(--border);
-      border-radius: 6px;
-      font-size: 0.92rem;
-      background: #fff;
+      min-height: 44px;
+      padding: 10px 12px;
+      border: 1px solid var(--border-strong);
+      border-radius: var(--radius-md);
+      font-size: 0.9rem;
+      font-weight: 500;
+      color: var(--text);
+      background-color: #ffffff;
+      transition: border-color 150ms var(--ease), box-shadow 150ms var(--ease), background-color 150ms var(--ease);
     }
-    textarea { min-height: 70px; resize: vertical; }
 
-    /* Option / Toggle Buttons */
+    select {
+      appearance: none;
+      -webkit-appearance: none;
+      padding-right: 34px;
+      background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' viewBox='0 0 24 24' fill='none' stroke='%23475569' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E");
+      background-repeat: no-repeat;
+      background-position: right 11px center;
+      background-size: 16px;
+      cursor: pointer;
+    }
+
+    input[type="text"]::placeholder,
+    input[type="number"]::placeholder,
+    textarea::placeholder {
+      color: #94a3b8;
+      font-weight: 400;
+    }
+
+    input[type="text"]:hover,
+    input[type="number"]:hover,
+    select:hover,
+    textarea:hover {
+      border-color: #94a3b8;
+    }
+
+    input[type="text"]:focus,
+    input[type="number"]:focus,
+    select:focus,
+    textarea:focus {
+      outline: none;
+      border-color: var(--accent);
+      box-shadow: 0 0 0 3px var(--accent-ring);
+    }
+
+    input[type="number"] { font-family: var(--font-mono); font-variant-numeric: tabular-nums; }
+    textarea { min-height: 82px; resize: vertical; line-height: 1.5; }
+
+    input[type="checkbox"] {
+      accent-color: var(--accent);
+      cursor: pointer;
+    }
+
+    input[type="range"] {
+      accent-color: var(--accent);
+      cursor: pointer;
+      height: 6px;
+    }
+
+    /* ================= BUTTONS & TOGGLES ================= */
     .btn-group { display: flex; gap: 8px; flex-wrap: wrap; }
+
+    .action-dock {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 8px;
+    }
+
     .toggle-btn {
       flex: 1;
-      padding: 10px;
-      border: 1.5px solid var(--border);
-      background: #f8fafc;
-      border-radius: 6px;
-      font-weight: 700;
-      font-size: 0.85rem;
+      min-height: 40px;
+      padding: 8px 12px;
+      border: 1px solid var(--border-strong);
+      background: var(--surface-muted);
+      border-radius: var(--radius-sm);
+      font-weight: 600;
+      font-size: 0.82rem;
       cursor: pointer;
       text-align: center;
-      color: #1e293b;
+      color: var(--text);
+      white-space: nowrap;
+      transition: background 150ms var(--ease), color 150ms var(--ease), border-color 150ms var(--ease), transform 110ms var(--ease);
     }
+    .toggle-btn:hover { background: #f1f5f9; border-color: #94a3b8; }
+    .toggle-btn:active { transform: scale(0.97); }
     .toggle-btn.active {
       background: var(--accent);
-      color: #fff;
+      color: #ffffff;
       border-color: var(--accent);
+      box-shadow: 0 1px 3px rgba(29, 78, 216, 0.25);
     }
 
-    /* Action Buttons */
     .btn {
       display: inline-flex;
       align-items: center;
       justify-content: center;
-      gap: 6px;
-      padding: 10px 14px;
-      border: none;
-      border-radius: 6px;
-      font-size: 0.88rem;
-      font-weight: 700;
+      gap: 7px;
+      min-height: 42px;
+      padding: 9px 16px;
+      border: 1px solid transparent;
+      border-radius: var(--radius-md);
+      font-size: 0.84rem;
+      font-weight: 600;
+      letter-spacing: 0.005em;
       cursor: pointer;
       color: #fff;
+      white-space: nowrap;
+      transition: background 150ms var(--ease), border-color 150ms var(--ease), color 150ms var(--ease), transform 110ms var(--ease), box-shadow 150ms var(--ease);
     }
-    .btn-primary { background: var(--accent); }
-    .btn-success { background: var(--success); }
-    .btn-danger { background: var(--danger); }
-    .btn-dark { background: var(--primary); }
-    .btn-outline { background: #fff; color: var(--primary); border: 1.5px solid var(--primary); }
-    .btn-sm { padding: 6px 10px; font-size: 0.78rem; }
+    .btn svg { width: 15px; height: 15px; flex-shrink: 0; }
+    .btn:active { transform: scale(0.97); }
 
-    /* GPS Status Bar */
+    .btn-primary { background: var(--accent); box-shadow: 0 1px 2px rgba(29, 78, 216, 0.24); }
+    .btn-primary:hover { background: var(--accent-hover); }
+
+    .btn-success { background: var(--success); box-shadow: 0 1px 2px rgba(21, 128, 61, 0.2); }
+    .btn-success:hover { background: var(--success-hover); }
+
+    .btn-danger { background: var(--danger); }
+    .btn-danger:hover { background: var(--danger-hover); }
+
+    .btn-dark { background: var(--primary); }
+    .btn-dark:hover { background: var(--primary-hover); }
+
+    .btn-outline {
+      background: #ffffff;
+      color: var(--text);
+      border: 1px solid var(--border-strong);
+    }
+    .btn-outline:hover { background: var(--surface-muted); border-color: #94a3b8; color: var(--primary); }
+
+    .btn-soft-danger {
+      background: var(--danger-soft);
+      color: var(--danger);
+      border: 1px solid var(--danger-border);
+    }
+    .btn-soft-danger:hover { background: #fee2e2; border-color: #fca5a5; }
+
+    .btn-sm { min-height: 36px; padding: 6px 12px; font-size: 0.78rem; border-radius: var(--radius-sm); }
+
+    /* ================= GPS STATUS BAR ================= */
     .gps-box {
-      background: #f0fdf4;
-      border: 1px solid #86efac;
-      color: #166534;
-      padding: 8px 10px;
-      border-radius: 6px;
+      background: var(--surface-muted);
+      border: 1px solid var(--border-strong);
+      color: var(--text-secondary);
+      padding: 10px 12px;
+      border-radius: var(--radius-md);
       font-size: 0.8rem;
+      font-weight: 600;
       display: flex;
       justify-content: space-between;
       align-items: center;
-      margin-bottom: 10px;
+      margin-bottom: 14px;
       flex-wrap: wrap;
-      gap: 6px;
+      gap: 8px;
+      transition: background 200ms var(--ease), border-color 200ms var(--ease), color 200ms var(--ease);
+    }
+    .gps-box #gpsStatusText {
+      font-family: var(--font-mono);
+      font-size: 0.76rem;
+      font-variant-numeric: tabular-nums;
+      line-height: 1.4;
+      flex: 1;
+      min-width: 180px;
+    }
+    .gps-box.gps-weak {
+      background: var(--warn-soft);
+      border-color: var(--warn-border);
+      color: var(--warn-text);
+    }
+    .gps-box.gps-locked {
+      background: var(--success-soft);
+      border-color: var(--success-border);
+      color: var(--success-hover);
     }
 
-    /* Image Upload Grid */
-    .photo-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-top: 8px; }
-    .photo-box {
-      border: 1.5px dashed var(--border);
-      border-radius: 8px;
-      padding: 8px;
-      text-align: center;
-      background: #f8fafc;
+    /* ================= EDIT BANNER ================= */
+    #editBanner {
+      display: none;
+      background: var(--warn-soft);
+      border: 1px solid var(--warn-border);
+      color: var(--warn-text);
+      border-radius: var(--radius-md);
+      padding: 10px 12px;
+      margin-bottom: 12px;
+      font-size: 0.82rem;
+      font-weight: 600;
     }
+    #editBanner button { margin-top: 8px; }
+
+    /* ================= PHOTO UPLOAD & MEDIA ================= */
+    .extra-box {
+      border: 1.5px dashed var(--border-strong);
+      border-radius: var(--radius-md);
+      padding: 14px 12px;
+      background: var(--surface-muted);
+      margin-bottom: 12px;
+      text-align: center;
+      transition: border-color 150ms var(--ease), background 150ms var(--ease);
+    }
+    .extra-box:hover { border-color: #94a3b8; }
+    .extra-box input[type="file"] { display: none; }
+    .extra-box > label { margin-bottom: 8px; color: var(--text); font-weight: 700; }
+
+    .photo-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+    .photo-box {
+      border: 1.5px dashed var(--border-strong);
+      border-radius: var(--radius-md);
+      padding: 12px 10px;
+      text-align: center;
+      background: var(--surface-muted);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 6px;
+    }
+    .photo-box > label { margin-bottom: 2px; color: var(--text); font-weight: 700; }
+    .photo-box .photo-actions { display: flex; gap: 6px; flex-wrap: wrap; justify-content: center; width: 100%; }
+    .photo-box .photo-actions .btn { flex: 1; min-width: 82px; padding: 6px 8px; }
     .photo-box img {
       width: 100%;
       max-height: 180px;
       object-fit: contain;
-      border-radius: 4px;
-      margin-top: 6px;
+      border-radius: 6px;
+      margin-top: 4px;
       display: none;
-      border: 1px solid #94a3b8;
+      border: 1px solid var(--border);
     }
     .photo-box input[type="file"] { display: none; }
-    .mini-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 5px; margin-top: 6px; }
-    .mini-grid .extra-item img { height: 70px; }
-    #editBanner { display:none; background:#fef3c7; border:1.5px solid #f59e0b; border-radius:8px; padding:8px 10px; margin-bottom:10px; font-size:0.85rem; font-weight:600; }
-    #editBanner button { margin-top:6px; }
 
-    /* Survey Drawing Studio */
-    .draw-toolbar {
-      display: flex;
-      flex-wrap: wrap;
-      gap: 6px;
-      margin-bottom: 8px;
-      align-items: center;
+    .extra-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin-top: 10px; }
+    .mini-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 6px; margin-top: 4px; width: 100%; }
+    .mini-grid .extra-item img { height: 74px; }
+
+    .extra-item { position: relative; border-radius: 7px; overflow: hidden; }
+    .extra-item img {
+      width: 100%;
+      height: 88px;
+      object-fit: cover;
+      border-radius: 7px;
+      border: 1px solid var(--border-strong);
+      display: block;
     }
-    .tool-btn {
-      padding: 7px 10px;
-      border: 1px solid var(--border);
-      background: #fff;
-      color: #1e293b;
-      border-radius: 6px;
-      font-size: 0.78rem;
+    .extra-item button {
+      position: absolute;
+      top: 4px;
+      right: 4px;
+      width: 24px;
+      height: 24px;
+      border: 1.5px solid #fff;
+      border-radius: 50%;
+      background: rgba(15, 23, 42, 0.85);
+      color: #fff;
+      font-size: 11px;
       font-weight: 700;
       cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      transition: background 140ms var(--ease);
     }
-    .tool-btn.active {
-      background: var(--primary);
-      color: #fff;
-      border-color: var(--primary);
+    .extra-item button:hover { background: var(--danger); }
+
+    .drawing-attach-box {
+      margin-top: 14px;
+      padding-top: 14px;
+      border-top: 1px solid var(--border);
     }
 
+    /* ================= SURVEY DRAWING STUDIO ================= */
     .canvas-wrapper {
       position: relative;
       width: 100%;
       display: flex;
       flex-direction: column;
-      border: 2px solid var(--primary);
-      border-radius: 8px;
+      border: 1px solid var(--border-strong);
+      border-radius: var(--radius-md);
       overflow: hidden;
       background: #ffffff;
       touch-action: auto;
+      box-shadow: var(--shadow-xs);
     }
-    #appFooter { text-align: center; font-size: 0.75rem; font-weight: 700; color: #64748b; padding: 16px 10px 28px; }
-    .canvas-wrapper.fullscreen { touch-action: none;
+    .canvas-wrapper.fullscreen {
+      touch-action: none;
       position: fixed;
       inset: 0;
       width: 100vw;
@@ -230,16 +639,96 @@
       border-radius: 0;
       border: none;
     }
+
+    .map-bar {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 6px;
+      padding: 8px;
+      background: var(--surface-muted);
+      border-bottom: 1px solid var(--border);
+    }
+    .map-bar .btn {
+      padding: 6px 8px;
+      min-height: 38px;
+      font-size: 0.74rem;
+      font-weight: 600;
+      line-height: 1.15;
+      border-radius: var(--radius-sm);
+    }
+
+    .studio-strip {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px 10px;
+      align-items: center;
+      padding: 8px 10px;
+      background: #ffffff;
+      border-bottom: 1px solid var(--border);
+      font-size: 0.75rem;
+      font-weight: 600;
+      color: var(--text-secondary);
+    }
+    .studio-strip .grp-btn {
+      flex: 0 0 36px;
+      min-height: 32px;
+      padding: 4px 0;
+      font-family: var(--font-mono);
+      font-size: 0.76rem;
+    }
+    .studio-strip-bottom {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px 8px;
+      align-items: center;
+      padding: 10px 2px 2px;
+      margin-top: 8px;
+      border-top: 1px solid var(--border);
+      font-size: 0.75rem;
+      font-weight: 600;
+      color: var(--text-secondary);
+    }
+    .studio-strip-bottom .ps-btn {
+      min-height: 32px;
+      padding: 4px 8px;
+      font-size: 0.74rem;
+      font-family: var(--font-mono);
+    }
+
+    .survey-actions {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 8px;
+      margin-top: 10px;
+    }
+
+    #mapHint {
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      gap: 10px;
+      font-size: 0.76rem;
+      font-weight: 600;
+      text-align: center;
+      padding: 6px 10px;
+      background: var(--accent-soft);
+      color: var(--accent-hover);
+      border-bottom: 1px solid #bfdbfe;
+    }
+
+    .map-area { position: relative; height: 70vh; min-height: 460px; max-height: 760px; }
+    .canvas-wrapper.fullscreen .map-area { flex: 1; height: auto; min-height: 0; max-height: none; }
+
     #leafletMap {
       position: absolute;
       inset: 0;
       z-index: 1;
       opacity: 0;
       pointer-events: none;
-      transition: opacity 0.2s;
+      transition: opacity 0.2s var(--ease);
     }
-    #leafletMap.visible { opacity: 0.65; }
-    #leafletMap.visible.plain { opacity: 0.9; }
+    #leafletMap.visible { opacity: 0.68; }
+    #leafletMap.visible.plain { opacity: 0.92; }
     #leafletMap.interactive { pointer-events: auto; }
 
     #surveyCanvas {
@@ -251,111 +740,284 @@
       pointer-events: none;
     }
     #surveyCanvas.map-mode { pointer-events: none; }
-    /* Faint graph lines on the map: only a guide for drawing straight lines (never printed or saved) */
+
     #gridLayer {
       position: absolute; inset: 0; z-index: 1; pointer-events: none; display: none;
       background-image:
-        linear-gradient(to right, rgba(15,23,42,0.30) 1px, transparent 1px),
-        linear-gradient(to bottom, rgba(15,23,42,0.30) 1px, transparent 1px),
-        linear-gradient(to right, rgba(15,23,42,0.12) 1px, transparent 1px),
-        linear-gradient(to bottom, rgba(15,23,42,0.12) 1px, transparent 1px);
+        linear-gradient(to right, rgba(15,23,42,0.22) 1px, transparent 1px),
+        linear-gradient(to bottom, rgba(15,23,42,0.22) 1px, transparent 1px),
+        linear-gradient(to right, rgba(15,23,42,0.09) 1px, transparent 1px),
+        linear-gradient(to bottom, rgba(15,23,42,0.09) 1px, transparent 1px);
       background-size: 200px 200px, 200px 200px, 40px 40px, 40px 40px;
       background-position: center center;
     }
     #gridLayer.on { display: block; }
 
-    .map-bar { display: grid; grid-template-columns: repeat(4, 1fr); gap: 4px; padding: 5px; background: #f1f5f9; border-bottom: 1px solid var(--border); }
-    .map-bar .btn { padding: 4px; min-height: 40px; font-size: 0.74rem; line-height: 1.15; }
-    #mapHint { display: flex; justify-content: center; align-items: center; gap: 8px; font-size: 0.7rem; font-weight: 700; text-align: center; padding: 3px; background: #eff6ff; color: #1e3a8a; }
-    .map-area { position: relative; height: 82vh; min-height: 480px; }
-    .canvas-wrapper.fullscreen .map-area { flex: 1; height: auto; min-height: 0; }
-    #poleSheet, #settingsModal { position: fixed; inset: 0; z-index: 10000; background: rgba(15,23,42,0.55); display: flex; align-items: flex-start; justify-content: center; padding: 10px; overflow-y: auto; }
-    .sheet-box { background: #fff; border-radius: 12px; padding: 12px; width: 100%; max-width: 420px; }
-    /* Keep OK / Cancel clear of the floating Netlify badge */
-    #poleSheet, #settingsModal { padding-bottom: 96px; }
-    #poleSheet .sheet-box > .btn-group:last-child { position: sticky; bottom: 70px; background: #fff; padding: 8px 0 4px; margin-top: 6px; box-shadow: 0 -6px 8px -6px rgba(0,0,0,0.18); }
-    .sheet-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; margin-bottom: 10px; }
-    #sheetEdit .sheet-grid { grid-template-columns: 1fr 1fr; }
-    input[type="number"] { width: 100%; padding: 10px; border: 1px solid var(--border); border-radius: 6px; font-size: 1rem; }
-    label.check { display: flex; gap: 8px; align-items: center; font-size: 0.85rem; }
-    label.check input { width: 20px; height: 20px; }
-    .cons-row { border: 1px solid var(--border); border-radius: 8px; padding: 6px; margin-bottom: 6px; display: grid; gap: 4px; }
-    .cons-row input { padding: 8px; }
-    #spanWarn { color: var(--danger); font-size: 0.78rem; font-weight: 700; margin-top: 3px; }
-
     /* Compass Overlay */
     .compass-badge {
       position: absolute;
-      top: 46px;
-      right: 8px;
+      top: 12px;
+      right: 12px;
       z-index: 10;
-      background: rgba(255,255,255,0.92);
-      border: 2px solid #000;
-      border-radius: 8px;
+      background: rgba(255, 255, 255, 0.94);
+      backdrop-filter: blur(8px);
+      border: 1px solid var(--border-strong);
+      border-radius: 10px;
       padding: 6px 10px;
       text-align: center;
-      font-size: 0.75rem;
-      font-weight: 800;
+      font-size: 0.72rem;
+      font-weight: 700;
+      color: var(--primary);
+      box-shadow: var(--shadow-sm);
       pointer-events: none;
+      line-height: 1.3;
     }
-    .fs-exit-btn {
-      display: none;
-      position: absolute;
-      top: 10px;
-      left: 10px;
-      z-index: 20;
+    .compass-badge #compassDeg {
+      font-family: var(--font-mono);
+      font-variant-numeric: tabular-nums;
+      color: var(--accent);
+      font-size: 0.8rem;
     }
+
+    .fs-exit-btn { display: none; position: absolute; top: 10px; left: 10px; z-index: 20; }
     .canvas-wrapper.fullscreen .fs-exit-btn { display: inline-flex; }
 
-    /* Saved Records List */
+    /* ================= SAVED RECORDS LIST ================= */
+    .saved-list { display: flex; flex-direction: column; gap: 8px; }
     .saved-item {
       border: 1px solid var(--border);
-      border-radius: 8px;
-      padding: 10px;
-      margin-bottom: 8px;
-      background: #f8fafc;
+      border-radius: var(--radius-md);
+      padding: 12px 14px;
+      background: #ffffff;
       display: flex;
       justify-content: space-between;
       align-items: center;
       flex-wrap: wrap;
-      gap: 8px;
+      gap: 10px;
+      transition: border-color 150ms var(--ease), background 150ms var(--ease);
     }
-    .saved-meta { font-size: 0.82rem; }
-    .saved-meta strong { color: var(--primary); font-size: 0.9rem; }
+    .saved-item:hover { border-color: var(--border-strong); background: var(--surface-muted); }
+    .saved-meta { font-size: 0.79rem; color: var(--text-muted); line-height: 1.45; min-width: 160px; flex: 1; }
+    .saved-meta strong { display: inline-block; color: var(--primary); font-size: 0.88rem; font-weight: 700; margin-bottom: 2px; }
+    .saved-item .btn-group { gap: 6px; flex-shrink: 0; }
 
-    .hidden { display: none !important; }
-    .sum-live { font-size: 0.82rem; font-weight: 700; background: #f1f5f9; border: 1px solid var(--border); border-radius: 6px; padding: 8px; line-height: 1.5; }
+    .sum-live {
+      font-size: 0.82rem;
+      font-weight: 600;
+      font-variant-numeric: tabular-nums;
+      background: var(--surface-muted);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-md);
+      padding: 12px;
+      line-height: 1.65;
+      color: var(--text);
+    }
 
-    header { padding-left: 62px; padding-right: 62px; }
-    #profileBtn { position: absolute; right: 10px; top: 50%; transform: translateY(-50%); width: 46px; height: 46px; border-radius: 50%; border: 2px solid #fff; padding: 0; background: #334155; cursor: pointer; }
-    #profileBtn img { width: 100%; height: 100%; border-radius: 50%; object-fit: cover; display: block; }
-    #profileBtn .gear { position: absolute; right: -5px; bottom: -5px; width: 20px; height: 20px; border-radius: 50%; background: var(--accent); color: #fff; font-size: 13px; line-height: 18px; text-align: center; border: 1.5px solid #fff; }
-    .extra-box { border: 1.5px dashed var(--border); border-radius: 8px; padding: 8px; background: #f8fafc; margin-bottom: 10px; text-align: center; }
-    .extra-box input[type="file"] { display: none; }
-    .extra-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; margin-top: 8px; }
-    .extra-item { position: relative; }
-    .extra-item img { width: 100%; height: 90px; object-fit: cover; border-radius: 4px; border: 1px solid #94a3b8; display: block; }
-    .extra-item button { position: absolute; top: 2px; right: 2px; width: 24px; height: 24px; border: none; border-radius: 50%; background: var(--danger); color: #fff; font-weight: 800; cursor: pointer; }
-    .profile-row { display: flex; gap: 12px; align-items: center; margin-bottom: 12px; }
-    .profile-row img { width: 84px; height: 84px; border-radius: 50%; object-fit: cover; border: 2px solid var(--border); }
-    .profile-row .btn-group { flex-direction: column; }
-    .opt-box { border: 1px solid var(--border); border-radius: 8px; padding: 8px; margin-bottom: 8px; }
-    .opt-box summary { font-weight: 700; font-size: 0.9rem; cursor: pointer; }
-    .opt-row { display: flex; gap: 6px; margin: 6px 0; }
-    .opt-row .btn { padding: 4px 10px; }
+    /* ================= MODALS & SHEETS ================= */
+    #poleSheet, #settingsModal {
+      position: fixed;
+      inset: 0;
+      z-index: 10000;
+      background: rgba(11, 25, 44, 0.52);
+      backdrop-filter: blur(4px);
+      -webkit-backdrop-filter: blur(4px);
+      display: flex;
+      align-items: flex-start;
+      justify-content: center;
+      padding: 20px 14px 96px;
+      overflow-y: auto;
+    }
+
+    .sheet-box {
+      background: #ffffff;
+      border: 1px solid var(--border);
+      border-radius: var(--radius-xl);
+      padding: 20px;
+      width: 100%;
+      max-width: 460px;
+      box-shadow: var(--shadow-lg);
+      animation: sheetIn 180ms var(--ease);
+    }
+    #settingsModal .sheet-box { max-width: 540px; }
+
+    #poleSheet .sheet-box > .btn-group:last-child {
+      position: sticky;
+      bottom: 12px;
+      background: #ffffff;
+      padding: 10px 0 2px;
+      margin-top: 10px;
+      border-top: 1px solid var(--border);
+    }
+
+    .sheet-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin-bottom: 12px; }
+    #sheetEdit .sheet-grid { grid-template-columns: 1fr 1fr; }
+
+    label.check {
+      display: flex;
+      gap: 9px;
+      align-items: center;
+      font-size: 0.84rem;
+      font-weight: 500;
+      color: var(--text);
+      margin-bottom: 0;
+      cursor: pointer;
+    }
+    label.check input { width: 18px; height: 18px; flex-shrink: 0; }
+
+    .cons-row {
+      border: 1px solid var(--border);
+      background: var(--surface-muted);
+      border-radius: var(--radius-md);
+      padding: 8px;
+      margin-bottom: 8px;
+      display: grid;
+      gap: 6px;
+    }
+    .cons-row input { min-height: 38px; padding: 7px 10px; font-size: 0.84rem; }
+
+    #spanWarn {
+      color: var(--danger);
+      background: var(--danger-soft);
+      border: 1px solid var(--danger-border);
+      border-radius: var(--radius-sm);
+      font-size: 0.78rem;
+      font-weight: 600;
+      padding: 6px 9px;
+      margin-top: 6px;
+    }
+
+    .profile-row {
+      display: flex;
+      gap: 14px;
+      align-items: center;
+      margin-bottom: 16px;
+      padding: 12px;
+      background: var(--surface-muted);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-md);
+    }
+    .profile-row img {
+      width: 68px;
+      height: 68px;
+      border-radius: 50%;
+      object-fit: cover;
+      border: 2px solid #ffffff;
+      box-shadow: 0 2px 6px rgba(15, 23, 42, 0.12);
+      flex-shrink: 0;
+    }
+
+    .opt-box {
+      border: 1px solid var(--border);
+      border-radius: var(--radius-md);
+      padding: 10px 12px;
+      margin-bottom: 10px;
+      background: #ffffff;
+    }
+    .opt-box summary {
+      font-weight: 700;
+      font-size: 0.86rem;
+      color: var(--primary);
+      cursor: pointer;
+      list-style-position: inside;
+      padding: 2px 0;
+    }
+    .opt-row { display: flex; gap: 6px; margin: 8px 0; align-items: center; }
+    .opt-row .btn { min-height: 36px; padding: 4px 10px; }
+
     .guide-body details { border-top: 1px solid var(--border); padding: 4px 0; }
-    .guide-body summary { font-weight: 700; font-size: 0.86rem; cursor: pointer; padding: 5px 0; }
-    .guide-body p, .guide-body li { font-size: 0.8rem; line-height: 1.6; margin: 4px 0; }
+    .guide-body summary { font-weight: 600; font-size: 0.84rem; cursor: pointer; padding: 6px 0; color: var(--text); }
+    .guide-body p, .guide-body li { font-size: 0.8rem; line-height: 1.65; margin: 4px 0; color: var(--text-secondary); }
     .guide-body ul, .guide-body ol { padding-left: 20px; margin: 4px 0; }
-    .note { font-size: 0.76rem; color: #475569; margin: 6px 0 10px; }
 
-    /* A4 B&W Print Area */
+    .note { font-size: 0.78rem; color: var(--text-muted); margin: 6px 0 10px; line-height: 1.45; }
+    .hidden { display: none !important; }
+
+    /* ================= FOOTER ================= */
+    #appFooter {
+      text-align: center;
+      font-size: 0.76rem;
+      font-weight: 500;
+      color: var(--text-muted);
+      padding: 18px 16px 26px;
+      border-top: 1px solid var(--border);
+      background: #ffffff;
+      margin-top: auto;
+    }
+
+    /* ================= RESPONSIVE BREAKPOINTS ================= */
+    @media (min-width: 720px) {
+      .brand-text p { display: block; }
+      header.topbar-inner { height: 64px; padding: 0 20px; }
+      .container { padding: 22px 20px 36px; }
+      .card { padding: 20px; }
+    }
+
+    @media (max-width: 960px) {
+      .maint-layout,
+      .survey-layout {
+        grid-template-columns: minmax(0, 1fr);
+      }
+      .survey-details-grid {
+        grid-template-columns: 1fr 1fr;
+      }
+      .survey-details-grid .form-group:last-child {
+        grid-column: 1 / -1;
+      }
+      .map-area { height: 68vh; min-height: 440px; }
+    }
+
+    @media (max-width: 719px) {
+      header.topbar-inner { height: 54px; padding: 0 12px; gap: 10px; }
+      .brand-mark { width: 30px; height: 30px; border-radius: 8px; }
+      .brand-text h1 { font-size: 0.94rem; }
+      .app-topbar .main-tabs { display: none; }
+      .mobile-tabs-bar { display: block; top: 54px; }
+      .mobile-tabs-bar .main-tabs {
+        background: #f1f5f9;
+        border: 1px solid var(--border);
+        border-radius: 10px;
+        padding: 3px;
+        width: 100%;
+      }
+      .mobile-tabs-bar .main-tab-btn {
+        flex: 1;
+        min-height: 36px;
+        color: var(--text-secondary);
+        font-size: 0.82rem;
+        padding: 6px 10px;
+      }
+      .mobile-tabs-bar .main-tab-btn.active {
+        background: var(--primary);
+        color: #ffffff;
+        box-shadow: 0 1px 3px rgba(11, 25, 44, 0.2);
+      }
+      #profileBtn { width: 36px; height: 36px; }
+      .container { padding: 14px 12px 24px; }
+      .card { padding: 15px; border-radius: 13px; }
+      .card-tight { padding: 10px; }
+      .section-heading { margin-bottom: 12px; }
+      .section-heading h2 { font-size: 1.05rem; }
+      .survey-details-grid { grid-template-columns: 1fr; gap: 10px; }
+      .action-dock, .survey-actions { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+      .photo-grid { grid-template-columns: 1fr; }
+      .map-bar { gap: 4px; padding: 6px; }
+      .map-bar .btn { min-height: 40px; font-size: 0.72rem; padding: 4px 5px; }
+      .saved-item { flex-direction: column; align-items: stretch; }
+      .saved-item .btn-group { width: 100%; }
+      .saved-item .btn-group .btn { flex: 1; }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after { animation-duration: 0.01ms !important; transition-duration: 0.01ms !important; }
+    }
+
+    /* ================= A4 B&W PRINT AREA (preserved intact) ================= */
     #printArea { display: none; }
 
     @media print {
       @page { size: A4 portrait; margin: 10mm; }
       body > *:not(#printArea) { display: none !important; }
-      body { padding: 0; background: #fff; }
+      body { padding: 0; background: #fff; font-family: system-ui, -apple-system, sans-serif; display: block; }
       #printArea {
         display: block !important;
         width: 100%;
@@ -394,9 +1056,9 @@
         border: 1px solid #000;
         padding: 4px;
         text-align: center;
+        break-inside: avoid;
       }
       .print-img-card img { width: 100%; max-height: 220px; object-fit: contain; }
-      .print-img-card { break-inside: avoid; }
       .print-images.extra { page-break-inside: auto; }
       .print-drawing {
         margin-top: 12px;
@@ -429,295 +1091,365 @@
 <body>
 
   <!-- ================= HEADER ================= -->
-  <header>
-    <button type="button" id="profileBtn" onclick="openSettings()" aria-label="Settings"><img id="profileImgHdr" src="icons/profile.jpg" alt="" /><span class="gear">&#9881;</span></button>
-    <h1>WBSEDCL</h1>
-    <p>Bhadrapur ss Rph Division</p>
-  </header>
+  <div class="app-topbar">
+    <header class="topbar-inner">
+      <div class="brand-lockup">
+        <div class="brand-mark" aria-hidden="true">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M13 2 3 14h9l-1 8 10-12h-9l1-8z"/></svg>
+        </div>
+        <div class="brand-text">
+          <h1>WBSEDCL</h1>
+          <p>Bhadrapur 33/11 KV Sub Station</p>
+        </div>
+      </div>
 
-  <!-- ================= MAIN 2 SECTIONS NAVIGATION ================= -->
-  <div class="main-tabs">
-    <button type="button" class="main-tab-btn active" id="tabMaintBtn" onclick="switchMainTab('maintenanceSection', this)">MAINTENANCE</button>
-    <button type="button" class="main-tab-btn" id="tabSurveyBtn" onclick="switchMainTab('surveySection', this)">SURVEY </button>
+      <nav class="main-tabs" aria-label="Workspace Sections">
+        <button type="button" class="main-tab-btn active" id="tabMaintBtn" onclick="switchMainTab('maintenanceSection', this)">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14.7 6.3a1 1 0 0 0 0 1.4l1.6 1.6a1 1 0 0 0 1.4 0l3.77-3.77a6 6 0 0 1-7.94 7.94l-6.91 6.91a2.12 2.12 0 0 1-3-3l6.91-6.91a6 6 0 0 1 7.94-7.94l-3.76 3.76z"/></svg>
+          Maintenance
+        </button>
+        <button type="button" class="main-tab-btn" id="tabSurveyBtn" onclick="switchMainTab('surveySection', this)">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polygon points="3 6 9 3 15 6 21 3 21 18 15 21 9 18 3 21"/><line x1="9" x2="9" y1="3" y2="18"/><line x1="15" x2="15" y1="6" y2="21"/></svg>
+          Survey Map
+        </button>
+      </nav>
+
+      <button type="button" id="profileBtn" onclick="openSettings()" aria-label="Settings">
+        <img id="profileImgHdr" src="icons/profile.jpg" alt="Profile" />
+        <span class="gear" aria-hidden="true">
+          <svg width="10" height="10" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>
+        </span>
+      </button>
+    </header>
+  </div>
+
+  <!-- ================= MOBILE SECTION SWITCHER ================= -->
+  <div class="mobile-tabs-bar">
+    <div class="main-tabs">
+      <button type="button" class="main-tab-btn active" id="tabMaintBtnMob" onclick="switchMainTab('maintenanceSection', this)">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14.7 6.3a1 1 0 0 0 0 1.4l1.6 1.6a1 1 0 0 0 1.4 0l3.77-3.77a6 6 0 0 1-7.94 7.94l-6.91 6.91a2.12 2.12 0 0 1-3-3l6.91-6.91a6 6 0 0 1 7.94-7.94l-3.76 3.76z"/></svg>
+        Maintenance
+      </button>
+      <button type="button" class="main-tab-btn" id="tabSurveyBtnMob" onclick="switchMainTab('surveySection', this)">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polygon points="3 6 9 3 15 6 21 3 21 18 15 21 9 18 3 21"/><line x1="9" x2="9" y1="3" y2="18"/><line x1="15" x2="15" y1="6" y2="21"/></svg>
+        Survey Map
+      </button>
+    </div>
   </div>
 
   <div class="container">
 
     <!-- ========================================================================= -->
-    <!-- SECTION 1: MAINTENANCE                                      -->
+    <!-- SECTION 1: MAINTENANCE                                                    -->
     <!-- ========================================================================= -->
     <div id="maintenanceSection" class="section active">
-
-      <div class="card">
-        <div class="card-title">Feeder & Location Details</div>
-
-        <div class="form-group">
-          <label for="feederName">Feeder Name</label>
-          <select id="feederName">
-            <option value="">-- Select Feeder --</option>
-            <option value="AKALIPUR">AKALIPUR</option>
-            <option value="HAMIDPUR">HAMIDPUR</option>
-            <option value="KRISHNAPUR">KRISHNAPUR</option>
-            <option value="LOHAPUR">LOHAPUR</option>
-            <option value="KATAGORIA">KATAGORIA</option>
-            <option value="BHABANIPUR">BHABANIPUR</option>
-            <option value="KAITHA">KAITHA</option>
-            <option value="NAKPUR">NAKPUR</option>
-            <option value="NIDHIA">NIDHIA</option>
-            <option value="BHAGALDIGHI">BHAGALDIGHI</option>
-          </select>
-        </div>
-
-        <div class="form-group">
-          <label for="locationName">Vill / Field Name</label>
-          <input type="text" id="locationName" placeholder="Enter Village or Field Name" />
-        </div>
+      <div class="section-heading">
+        <h2>Maintenance Report</h2>
+        <span class="sub-meta">Bhadrapur SS · Rph Division</span>
       </div>
 
-      <!-- ===== MAINTENANCE SUB-FORM ===== -->
-      <div id="maintSubForm" class="card">
-        <div class="card-title">Maintenance Details</div>
+      <div class="maint-layout">
+        <!-- LEFT COLUMN: FORM DETAILS -->
+        <div class="maint-col">
+          <div class="card">
+            <div class="card-title">Feeder &amp; Location Details</div>
 
-        <div class="form-group">
-          <label for="maintCategory">Choose Category Type</label>
-          <select id="maintCategory" onchange="updateMaintCategoryUI()">
-            <option value="BREAKDOWN">BREAKDOWN</option>
-            <option value="POLE BROKEN">POLE BROKEN REPORT</option>
-            <option value="POLE STRAIGHTENING">POLE STRAIGHTENING</option>
-            <option value="WIRE RESAGGING UNDER MAN HEIGHT">WIRE RESAGGING UNDER MAN HEIGHT</option>
-            <option value="TREE TRIMMING">EMARGENCY TREE TRIMMING SHUTDOWN</option>
-            <option value="EXISTING 11KV LINE MIDDLE SPAN POLE">EXISTING 11KV LINE MIDDLE SPAN POLE </option>
-            <option value="EXISTING 33KV LINE MIDDLE SPAN POLE">EXISTING 33KV LINE MIDDLE SPAN POLE</option>
-            <option value="EXISTING LT 440 V LINE MIDDLE SPAN POLE">EXISTING LT 440 V LINE MIDDLE SPAN POLE</option>
-            <option value="OTHERS">OTHERS</option>
-          </select>
+            <div class="form-group">
+              <label for="feederName">Feeder Name</label>
+              <select id="feederName">
+                <option value="">-- Select Feeder --</option>
+                <option value="AKALIPUR">AKALIPUR</option>
+                <option value="HAMIDPUR">HAMIDPUR</option>
+                <option value="KRISHNAPUR">KRISHNAPUR</option>
+                <option value="LOHAPUR">LOHAPUR</option>
+                <option value="KATAGORIA">KATAGORIA</option>
+                <option value="BHABANIPUR">BHABANIPUR</option>
+                <option value="KAITHA">KAITHA</option>
+                <option value="NAKPUR">NAKPUR</option>
+                <option value="NIDHIA">NIDHIA</option>
+                <option value="BHAGALDIGHI">BHAGALDIGHI</option>
+              </select>
+            </div>
+
+            <div class="form-group">
+              <label for="locationName">Vill / Field Name</label>
+              <input type="text" id="locationName" placeholder="Enter Village or Field Name" />
+            </div>
+          </div>
+
+          <!-- ===== MAINTENANCE SUB-FORM ===== -->
+          <div id="maintSubForm" class="card">
+            <div class="card-title">Maintenance Details</div>
+
+            <div class="form-group">
+              <label for="maintCategory">Choose Category Type</label>
+              <select id="maintCategory" onchange="updateMaintCategoryUI()">
+                <option value="BREAKDOWN">BREAKDOWN</option>
+                <option value="POLE BROKEN">POLE BROKEN REPORT</option>
+                <option value="POLE STRAIGHTENING">POLE STRAIGHTENING</option>
+                <option value="WIRE RESAGGING UNDER MAN HEIGHT">WIRE RESAGGING UNDER MAN HEIGHT</option>
+                <option value="TREE TRIMMING">EMARGENCY TREE TRIMMING SHUTDOWN</option>
+                <option value="EXISTING 11KV LINE MIDDLE SPAN POLE">EXISTING 11KV LINE MIDDLE SPAN POLE </option>
+                <option value="EXISTING 33KV LINE MIDDLE SPAN POLE">EXISTING 33KV LINE MIDDLE SPAN POLE</option>
+                <option value="EXISTING LT 440 V LINE MIDDLE SPAN POLE">EXISTING LT 440 V LINE MIDDLE SPAN POLE</option>
+                <option value="OTHERS">OTHERS</option>
+              </select>
+            </div>
+
+            <!-- 1. BREAKDOWN FIELDS -->
+            <div id="catBreakdown">
+              <div class="form-group">
+                <label class="check"><input type="checkbox" id="bdPrevChk" /> Previous B/D</label>
+              </div>
+
+              <div class="form-group">
+                <label for="bdFaultType">Breakdown Fault Type</label>
+                <select id="bdFaultType">
+                  <option value="Pin insulator failure">Pin insulator failure</option>
+                  <option value="Disc insulator failure">Disc insulator failure</option>
+                  <option value="Post insulator failure">Post insulator failure</option>
+                  <option value="Conductor snap">Conductor snap</option>
+                  <option value="L.A">L.A ( Lighting Arrester)</option>
+                  <option value="Pole broken">Pole broken</option>
+                  <option value="Bird fault">Bird fault</option>
+                  <option value="Tree fall on conductor">Tree / Bamboo fall on conductor</option>
+                  <option value="Other"> Other (Specify below)</option>
+                </select>
+              </div>
+
+              <div class="form-group">
+                <label for="bdFaultNote">Fault Type Additional Details</label>
+                <input type="text" id="bdFaultNote" placeholder="Extra fault details..." />
+              </div>
+            </div>
+
+            <!-- 2. POLE BROKEN FIELDS -->
+            <div id="catPoleBroken" class="hidden">
+              <div class="form-group">
+                <label for="poleType">Type of Pole</label>
+                <input type="text" id="poleType" placeholder="e.g., PCC 8m, PCC 9m, Rail Pole..." />
+              </div>
+              <div class="form-group">
+                <label for="poleReason">Reason of Pole Broken</label>
+                <input type="text" id="poleReason" placeholder="e.g., Storm, Vehicle Hit, Rusted..." />
+              </div>
+              <div class="form-group">
+                <label for="poleDesc">Description</label>
+                <textarea id="poleDesc" placeholder="পোল ভাঙার বিবরণ লিখুন..."></textarea>
+              </div>
+            </div>
+
+            <!-- 3. OTHERS / STRAIGHTENING / RESAGGING / TREE TRIMMING -->
+            <div id="catGeneral" class="hidden">
+              <div class="form-group hidden" id="othersTitleWrap">
+                <label for="othersTitle">Other Category Name</label>
+                <input type="text" id="othersTitle" placeholder="কাজের নাম লিখুন..." />
+              </div>
+              <div class="form-group">
+                <label for="generalDesc">Work Details / Description</label>
+                <textarea id="generalDesc" placeholder="বিবরণ লিখুন..."></textarea>
+              </div>
+            </div>
+
+            <div class="form-group" style="margin-top: 14px; padding-top: 14px; border-top: 1px solid var(--border);">
+              <label for="rectifiedText">Rectified Details</label>
+              <textarea id="rectifiedText" placeholder="কাজের বিবরণ লিখুন..."></textarea>
+            </div>
+          </div>
+
+          <!-- ===== ACTION BUTTONS ===== -->
+          <div class="card card-tight">
+            <div class="action-dock">
+              <button type="button" class="btn btn-primary" onclick="saveMaintenanceRecord()">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M19 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11l5 5v11a2 2 0 0 1-2 2z"/><polyline points="17 21 17 13 7 13 7 21"/><polyline points="7 3 7 8 15 8"/></svg>
+                Save
+              </button>
+              <button type="button" class="btn btn-dark" onclick="printA4Report()">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 6 2 18 2 18 9"/><path d="M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2"/><rect width="12" height="8" x="6" y="14"/></svg>
+                Print
+              </button>
+              <button type="button" class="btn btn-success" onclick="shareWhatsApp()">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><line x1="8.59" x2="15.42" y1="13.51" y2="17.49"/><line x1="15.41" x2="8.59" y1="6.51" y2="10.49"/></svg>
+                Share
+              </button>
+              <button type="button" class="btn btn-soft-danger" onclick="resetMaintForm()">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"/><path d="M3 3v5h5"/></svg>
+                Reset
+              </button>
+            </div>
+          </div>
         </div>
 
-        <!-- 1. BREAKDOWN FIELDS -->
-        <div id="catBreakdown">
-          <div class="form-group">
-            <label class="check"><input type="checkbox" id="bdPrevChk" /> Previous B/D</label>
+        <!-- RIGHT COLUMN: GPS, PHOTOS & SURVEY LINK -->
+        <div class="maint-col">
+          <div class="card">
+            <div class="card-title">GPS &amp; Site Photos</div>
+
+            <div id="editBanner"><span id="editBannerText"></span><br><button type="button" class="btn btn-outline btn-sm" onclick="cancelMaintEdit()">এডিট বন্ধ করুন (নতুন ফর্ম)</button></div>
+
+            <div class="gps-box" id="gpsStatusBox">
+              <span id="gpsStatusText">GPS: Fetching Location...</span>
+              <button type="button" class="btn btn-success btn-sm" onclick="fetchPhoneGPS()">Refresh GPS</button>
+            </div>
+
+            <div class="extra-box">
+              <label>General Photos<span id="extraCount"></span></label>
+              <div class="btn-group" style="justify-content:center;">
+                <button type="button" class="btn btn-dark btn-sm" onclick="document.getElementById('extraCamera').click()">Open Camera</button>
+                <button type="button" class="btn btn-outline btn-sm" onclick="document.getElementById('extraGallery').click()">Upload Gallery</button>
+              </div>
+              <input type="file" id="extraCamera" accept="image/*" capture="environment" onchange="handleExtraPhotos(event)" />
+              <input type="file" id="extraGallery" accept="image/*" multiple onchange="handleExtraPhotos(event, false)" />
+              <div id="extraGrid" class="extra-grid"></div>
+            </div>
+
+            <div class="photo-grid">
+              <div class="photo-box">
+                <label>Before Images<span id="beforeCount"></span></label>
+                <div class="photo-actions">
+                  <button type="button" class="btn btn-dark btn-sm" onclick="document.getElementById('beforePhotoInput').click()">Camera</button>
+                  <button type="button" class="btn btn-outline btn-sm" onclick="document.getElementById('beforeGalleryInput').click()">Upload</button>
+                </div>
+                <input type="file" id="beforePhotoInput" accept="image/*" capture="environment" onchange="handlePhotoUpload(event, 'before')" />
+                <input type="file" id="beforeGalleryInput" accept="image/*" multiple onchange="handlePhotoUpload(event, 'before', false)" />
+                <div id="beforeGrid" class="mini-grid"></div>
+              </div>
+
+              <div class="photo-box">
+                <label>After / Rectified<span id="afterCount"></span></label>
+                <div class="photo-actions">
+                  <button type="button" class="btn btn-dark btn-sm" onclick="document.getElementById('afterPhotoInput').click()">Camera</button>
+                  <button type="button" class="btn btn-outline btn-sm" onclick="document.getElementById('afterGalleryInput').click()">Upload</button>
+                </div>
+                <input type="file" id="afterPhotoInput" accept="image/*" capture="environment" onchange="handlePhotoUpload(event, 'after')" />
+                <input type="file" id="afterGalleryInput" accept="image/*" multiple onchange="handlePhotoUpload(event, 'after', false)" />
+                <div id="afterGrid" class="mini-grid"></div>
+              </div>
+            </div>
+
+            <!-- Attach Survey Drawing Option -->
+            <div id="attachDrawingBox" class="drawing-attach-box">
+              <label>Survey Drawing Attachment</label>
+              <div class="btn-group">
+                <button type="button" class="btn btn-outline btn-sm" onclick="openSurveyToAttach()">Attach Survey Drawing</button>
+                <button type="button" class="btn btn-soft-danger btn-sm hidden" id="removeDrawBtn" onclick="clearAttachedDrawing()">Remove Drawing</button>
+              </div>
+              <img id="attachedDrawingPreview" alt="Attached Drawing" style="width:100%; max-height:190px; object-fit:contain; margin-top:10px; border:1px solid var(--border-strong); border-radius:8px; display:none; background:#fff;" />
+            </div>
           </div>
-
-          <div class="form-group">
-            <label for="bdFaultType">Breakdown Fault Type</label>
-            <select id="bdFaultType">
-              <option value="Pin insulator failure">Pin insulator failure</option>
-              <option value="Disc insulator failure">Disc insulator failure</option>
-              <option value="Post insulator failure">Post insulator failure</option>
-              <option value="Conductor snap">Conductor snap</option>
-              <option value="L.A">L.A ( Lighting Arrester)</option>
-              <option value="Pole broken">Pole broken</option>
-              <option value="Bird fault">Bird fault</option>
-              <option value="Tree fall on conductor">Tree / Bamboo fall on conductor</option>
-              <option value="Other"> Other (Specify below)</option>
-            </select>
-          </div>
-
-          <div class="form-group">
-            <label for="bdFaultNote">Fault Type Additional Details</label>
-            <input type="text" id="bdFaultNote" placeholder="Extra fault details..." />
-          </div>
-        </div>
-
-        <!-- 2. POLE BROKEN FIELDS -->
-        <div id="catPoleBroken" class="hidden">
-          <div class="form-group">
-            <label for="poleType">Type of Pole</label>
-            <input type="text" id="poleType" placeholder="e.g., PCC 8m, PCC 9m, Rail Pole..." />
-          </div>
-          <div class="form-group">
-            <label for="poleReason">Reason of Pole Broken</label>
-            <input type="text" id="poleReason" placeholder="e.g., Storm, Vehicle Hit, Rusted..." />
-          </div>
-          <div class="form-group">
-            <label for="poleDesc">Description</label>
-            <textarea id="poleDesc" placeholder="পোল ভাঙার বিবরণ লিখুন..."></textarea>
-          </div>
-        </div>
-
-        <!-- 3. OTHERS / STRAIGHTENING / RESAGGING / TREE TRIMMING -->
-        <div id="catGeneral" class="hidden">
-          <div class="form-group hidden" id="othersTitleWrap">
-            <label for="othersTitle">Other Category Name</label>
-            <input type="text" id="othersTitle" placeholder="কাজের নাম লিখুন..." />
-          </div>
-          <div class="form-group">
-            <label for="generalDesc">Work Details / Description</label>
-            <textarea id="generalDesc" placeholder="বিবরণ লিখুন..."></textarea>
-          </div>
-        </div>
-      </div>
-
-      <!-- ===== GPS PHOTOS & RECTIFIED SECTION ===== -->
-      <div class="card">
-        <div class="card-title">GPS & Images Section</div>
-
-        <div id="editBanner"><span id="editBannerText"></span><br><button type="button" class="btn btn-outline btn-sm" onclick="cancelMaintEdit()">এডিট বন্ধ করুন (নতুন ফর্ম)</button></div>
-
-        <div class="gps-box">
-          <span id="gpsStatusText">GPS: Fetching Location...</span>
-          <button type="button" class="btn btn-success btn-sm" onclick="fetchPhoneGPS()">Refresh GPS</button>
-        </div>
-
-        <div class="extra-box">
-          <label>IMAGES<span id="extraCount"></span></label>
-          <div class="btn-group" style="justify-content:center;">
-            <button type="button" class="btn btn-dark btn-sm" onclick="document.getElementById('extraCamera').click()">Open Camera</button>
-            <button type="button" class="btn btn-dark btn-sm" onclick="document.getElementById('extraGallery').click()">Choose Upload</button>
-          </div>
-          <input type="file" id="extraCamera" accept="image/*" capture="environment" onchange="handleExtraPhotos(event)" />
-          <input type="file" id="extraGallery" accept="image/*" multiple onchange="handleExtraPhotos(event, false)" />
-          <div id="extraGrid" class="extra-grid"></div>
-        </div>
-
-        <div class="photo-grid">
-          <div class="photo-box">
-            <label>Before Images<span id="beforeCount"></span></label>
-            <button type="button" class="btn btn-dark btn-sm" onclick="document.getElementById('beforePhotoInput').click()">Open Camera</button>
-            <button type="button" class="btn btn-outline btn-sm" onclick="document.getElementById('beforeGalleryInput').click()">Upload</button>
-            <input type="file" id="beforePhotoInput" accept="image/*" capture="environment" onchange="handlePhotoUpload(event, 'before')" />
-            <input type="file" id="beforeGalleryInput" accept="image/*" multiple onchange="handlePhotoUpload(event, 'before', false)" />
-            <div id="beforeGrid" class="mini-grid"></div>
-          </div>
-
-          <div class="photo-box">
-            <label>After / Rectified Images<span id="afterCount"></span></label>
-            <button type="button" class="btn btn-dark btn-sm" onclick="document.getElementById('afterPhotoInput').click()">Open Camera</button>
-            <button type="button" class="btn btn-outline btn-sm" onclick="document.getElementById('afterGalleryInput').click()">Upload</button>
-            <input type="file" id="afterPhotoInput" accept="image/*" capture="environment" onchange="handlePhotoUpload(event, 'after')" />
-            <input type="file" id="afterGalleryInput" accept="image/*" multiple onchange="handlePhotoUpload(event, 'after', false)" />
-            <div id="afterGrid" class="mini-grid"></div>
-          </div>
-        </div>
-
-        <div class="form-group" style="margin-top: 12px;">
-          <label for="rectifiedText">Rectified Details</label>
-          <textarea id="rectifiedText" placeholder="কাজের বিবরণ লিখে ..."></textarea>
-        </div>
-
-        <!-- Attach Survey Drawing Option -->
-        <div id="attachDrawingBox" style="margin-top: 10px; padding-top: 10px; border-top: 1px dashed var(--border);">
-          <label>Survey Drawing Link</label>
-          <div class="btn-group">
-            <button type="button" class="btn btn-outline btn-sm" onclick="openSurveyToAttach()">Click here to Attach Now...</button>
-            <button type="button" class="btn btn-danger btn-sm hidden" id="removeDrawBtn" onclick="clearAttachedDrawing()">Remove Drawing</button>
-          </div>
-          <img id="attachedDrawingPreview" alt="Attached Drawing" style="width:100%; max-height:180px; object-fit:contain; margin-top:8px; border:1px solid #000; display:none;" />
-        </div>
-      </div>
-
-      <!-- ===== ACTION BUTTONS ===== -->
-      <div class="card">
-        <div class="btn-group">
-          <button type="button" class="btn btn-primary" onclick="saveMaintenanceRecord()">Save</button>
-          <button type="button" class="btn btn-dark" onclick="printA4Report()">Print</button>
-          <button type="button" class="btn btn-success" onclick="shareWhatsApp()">Share</button>
-          <button type="button" class="btn btn-danger" onclick="resetMaintForm()">Reset</button>
         </div>
       </div>
 
       <!-- ===== SAVED RECORDS BELOW MAINTENANCE ===== -->
-      <div class="card">
-        <div class="card-title">Saved Records</div>
-        <div id="savedMaintList">
-          <p style="font-size:0.85rem; color:#64748b;">No Records here.</p>
+      <div class="card full-span-card">
+        <div class="card-title">Saved Maintenance Records</div>
+        <div id="savedMaintList" class="saved-list">
+          <p class="note" style="margin:0;">No records saved yet.</p>
         </div>
       </div>
 
     </div>
 
     <!-- ========================================================================= -->
-    <!-- SECTION 2: SURVEY DRAW (11KV / 33KV LINE)                                 -->
+    <!-- SECTION 2: SURVEY DRAW (11KV / 33KV / LT LINE)                            -->
     <!-- ========================================================================= -->
     <div id="surveySection" class="section">
+      <div class="section-heading">
+        <h2>Line Survey Studio</h2>
+        <span class="sub-meta">11 KV · 33 KV · LT 440 V GIS Sketch</span>
+      </div>
 
-      <div class="card">
-        <div class="card-title">Survey Details</div>
-        <div style="display:grid; grid-template-columns: 1fr 1fr; gap:8px;">
+      <div class="card survey-details-card">
+        <div class="survey-details-grid">
           <div class="form-group">
-            <label>Feeder/New Name </label>
-            <input type="text" id="surveyFeeder" list="feederSuggestions" placeholder="Select or Type New Feeder" oninput="redrawCanvas()" />
-            <datalist id="feederSuggestions">
-            </datalist>
+            <label for="surveyFeeder">Feeder / New Line Name</label>
+            <input type="text" id="surveyFeeder" list="feederSuggestions" placeholder="Select or type feeder name" oninput="redrawCanvas()" />
+            <datalist id="feederSuggestions"></datalist>
           </div>
           <div class="form-group">
-            <label>Line Type</label>
+            <label for="surveyLineType">Line Type</label>
             <select id="surveyLineType" onchange="onLineTypeChange()">
               <option value="11 KV">11 KV Line</option>
               <option value="33 KV">33 KV Line</option>
-              <option value="LT 440V "> LT 440V Line</option>
+              <option value="LT 440V ">LT 440V Line</option>
+            </select>
+          </div>
+          <div class="form-group">
+            <label for="surveyMode">Survey Mode</label>
+            <select id="surveyMode" onchange="redrawCanvas()">
+              <option value="Existing Line">1. Existing 11 KV Line</option>
+              <option value="Middle Span Pole">2. Existing 11 KV Middle Span Pole Need</option>
+              <option value="New Line">3. New Line Survey 11 KV</option>
             </select>
           </div>
         </div>
-
-        <div class="form-group">
-          <label>Survey Mode</label>
-          <select id="surveyMode" onchange="redrawCanvas()">
-            <option value="Existing Line">1. Existing 11 KV Line</option>
-            <option value="Middle Span Pole">2. Existing 11 KV Middle Span Pole Need</option>
-            <option value="New Line">3. New Line Survey 11 KV</option>
-          </select>
-        </div>
       </div>
 
-      <!-- MAP SURVEY -->
-      <div class="card" style="padding:8px;">
-        <div class="canvas-wrapper" id="canvasWrapper">
-          <div class="map-bar">
-            <button type="button" class="btn btn-success" onclick="goToMyLocation()">My Location</button>
-            <button type="button" class="btn btn-outline" id="mapTypeBtn" onclick="toggleMapType()">Hybrid Map</button>
-            <button type="button" class="btn btn-outline" onclick="startNewLine()">New Line</button>
-            <button type="button" class="btn btn-outline" onclick="undoCanvas()">Undo</button>
-            <button type="button" class="btn btn-outline" id="zoomBtn" onclick="toggleDrawZoom()">Zoom Map</button>
-            <button type="button" class="btn btn-outline" id="gridBtn" onclick="toggleGrid()">Grid: ON</button>
-            <button type="button" class="btn btn-outline" onclick="enableMobileCompass()">Compass</button>
-            <button type="button" class="btn btn-dark" id="fullBtn" onclick="toggleFullscreen()">Full Screen</button>
-          </div>
-          <div style="display:flex; flex-wrap:wrap; gap:4px; align-items:center; padding:6px 4px 4px; font-size:0.72rem; font-weight:700;">
-            <span>Line No:</span>
-            <span id="grpBtns" style="display:contents;"></span>
-          </div>
-          <div id="mapHint" style="display:none;"><span id="hintText"></span><button type="button" id="stayDone" class="btn btn-primary btn-sm hidden" onclick="endStay()">Stay Done</button></div>
-          <div class="map-area">
-            <div id="leafletMap" class="visible plain interactive"></div>
-            <div id="gridLayer"></div>
-            <canvas id="surveyCanvas"></canvas>
-            <div class="compass-badge" id="compassBadge">
-              N (Uttar)<br><span id="compassDeg">0°</span>
+      <div class="survey-layout">
+        <!-- MAP STUDIO -->
+        <div class="card card-tight">
+          <div class="canvas-wrapper" id="canvasWrapper">
+            <div class="map-bar">
+              <button type="button" class="btn btn-success" onclick="goToMyLocation()">My Location</button>
+              <button type="button" class="btn btn-outline" id="mapTypeBtn" onclick="toggleMapType()">Hybrid Map</button>
+              <button type="button" class="btn btn-outline" onclick="startNewLine()">New Line</button>
+              <button type="button" class="btn btn-outline" onclick="undoCanvas()">Undo</button>
+              <button type="button" class="btn btn-outline" id="zoomBtn" onclick="toggleDrawZoom()">Zoom Map</button>
+              <button type="button" class="btn btn-outline" id="gridBtn" onclick="toggleGrid()">Grid: ON</button>
+              <button type="button" class="btn btn-outline" onclick="enableMobileCompass()">Compass</button>
+              <button type="button" class="btn btn-dark" id="fullBtn" onclick="toggleFullscreen()">Full Screen</button>
+            </div>
+            <div class="studio-strip">
+              <span>Line Colour</span>
+              <span id="grpBtns" style="display:contents;"></span>
+            </div>
+            <div id="mapHint" style="display:none;"><span id="hintText"></span><button type="button" id="stayDone" class="btn btn-primary btn-sm hidden" onclick="endStay()">Stay Done</button></div>
+            <div class="map-area">
+              <div id="leafletMap" class="visible plain interactive"></div>
+              <div id="gridLayer"></div>
+              <canvas id="surveyCanvas"></canvas>
+              <div class="compass-badge" id="compassBadge">
+                N (Uttar)<br><span id="compassDeg">0°</span>
+              </div>
             </div>
           </div>
-        </div>
-        <div class="btn-group" style="margin-top:8px;">
-          <button type="button" class="btn btn-primary btn-sm" onclick="saveSurveyOnly()">Save</button>
-          <button type="button" class="btn btn-dark btn-sm" onclick="printSurveyOnly()">Print</button>
-          <button type="button" class="btn btn-success btn-sm" onclick="attachDrawingToMaint()">Attach</button>
-          <button type="button" class="btn btn-danger btn-sm" onclick="clearCanvas()">Clear</button>
-        </div>
-        <div style="display:flex; flex-wrap:wrap; gap:4px; align-items:center; padding:8px 2px 2px; font-size:0.72rem; font-weight:700;">
-          <span>A4 page par pole:</span>
-          <span id="spanBtns" style="display:contents;"></span>
-          <label class="check" style="margin-left:auto; font-size:0.72rem;"><input type="checkbox" id="printMap" checked> Print map</label>
-        </div>
-        <div id="editTag" class="note" style="display:none; margin-top:6px;"></div>
-      </div>
 
-      <div class="card">
-        <div class="card-title">Drawing Summary Details</div>
-        <div id="sumLive" class="sum-live">No Drawing available.</div>
-        <div class="form-group" style="margin-top:10px;">
-          <label for="sumText">Remarks</label>
-          <textarea id="sumText" placeholder="যেমন: লাইনের নাম, মন্তব্য, কাজের তথ্য..."></textarea>
-        </div>
-        <label class="check"><input type="checkbox" id="sumExisting" checked onchange="saveSumPrefs()" /> Existing / Middle Span drawing summary print</label>
-        <label class="check" style="margin-top:8px;"><input type="checkbox" id="sumNew" checked onchange="saveSumPrefs()" /> New Line drawing summary print</label>
-      </div>
+          <div class="survey-actions">
+            <button type="button" class="btn btn-primary btn-sm" onclick="saveSurveyOnly()">Save</button>
+            <button type="button" class="btn btn-dark btn-sm" onclick="printSurveyOnly()">Print</button>
+            <button type="button" class="btn btn-success btn-sm" onclick="attachDrawingToMaint()">Attach</button>
+            <button type="button" class="btn btn-soft-danger btn-sm" onclick="clearCanvas()">Clear</button>
+          </div>
 
-      <!-- SAVED DRAWINGS LIST -->
-      <div class="card">
-        <div class="card-title">Saved</div>
-        <div id="savedSurveyList">
-          <p style="font-size:0.85rem; color:#64748b;">No Records Found......</p>
+          <div class="studio-strip-bottom">
+            <span>A4 Poles / Page</span>
+            <span id="spanBtns" style="display:contents;"></span>
+            <label class="check" style="margin-left:auto; font-size:0.75rem;"><input type="checkbox" id="printMap" checked> Print map</label>
+          </div>
+          <div id="editTag" class="note" style="display:none; margin:6px 2px 0;"></div>
+        </div>
+
+        <!-- SIDE PANEL: SUMMARY & SAVED DRAWINGS -->
+        <div class="survey-side">
+          <div class="card">
+            <div class="card-title">Drawing Summary</div>
+            <div id="sumLive" class="sum-live">No drawing available.</div>
+            <div class="form-group" style="margin-top:12px;">
+              <label for="sumText">Remarks</label>
+              <textarea id="sumText" placeholder="যেমন: লাইনের নাম, মন্তব্য, কাজের তথ্য..."></textarea>
+            </div>
+            <div style="display:flex; flex-direction:column; gap:8px; margin-top:12px;">
+              <label class="check"><input type="checkbox" id="sumExisting" checked onchange="saveSumPrefs()" /> Include summary on Existing / Middle Span print</label>
+              <label class="check"><input type="checkbox" id="sumNew" checked onchange="saveSumPrefs()" /> Include summary on New Line print</label>
+            </div>
+          </div>
+
+          <div class="card">
+            <div class="card-title">Saved Surveys</div>
+            <div id="savedSurveyList" class="saved-list">
+              <p class="note" style="margin:0;">No saved surveys yet.</p>
+            </div>
+          </div>
         </div>
       </div>
 
@@ -1114,6 +1846,9 @@
       document.querySelectorAll('.section').forEach(s => s.classList.remove('active'));
       document.querySelectorAll('.main-tab-btn').forEach(b => b.classList.remove('active'));
       document.getElementById(sectionId).classList.add('active');
+      const isMaint = sectionId === 'maintenanceSection';
+      const ids = isMaint ? ['tabMaintBtn', 'tabMaintBtnMob'] : ['tabSurveyBtn', 'tabSurveyBtnMob'];
+      ids.forEach(id => { const elBtn = document.getElementById(id); if (elBtn) elBtn.classList.add('active'); });
       if (btn) btn.classList.add('active');
       if (sectionId === 'surveySection') {
         setTimeout(() => {
@@ -1176,9 +1911,8 @@
       const weak = acc > GPS_TARGET;
       statusEl.textContent = `${weak ? `GPS ±${GPS_TARGET} মি. এর অপেক্ষা (এখন ±${acc} মি.)` : `GPS Locked ±${acc} মি.`}: Lat ${currentGPS.lat}, Lon ${currentGPS.lon}`;
       const box = statusEl.parentElement;
-      box.style.background = weak ? '#fef9c3' : '#dcfce7';
-      box.style.borderColor = weak ? '#facc15' : '#16a34a';
-      box.style.color = weak ? '#854d0e' : '#166534';
+      box.classList.toggle('gps-weak', weak);
+      box.classList.toggle('gps-locked', !weak);
       showGPSOnMap();
     }
 
@@ -1637,19 +2371,19 @@
       const list = await safeGetStorage('wbsedcl_maint_records');
       const container = document.getElementById('savedMaintList');
       if (!list.length) {
-        container.innerHTML = `<p style="font-size:0.85rem; color:#64748b;">No Records here.</p>`;
+        container.innerHTML = `<p class="note" style="margin:0;">No records saved yet.</p>`;
         return;
       }
       container.innerHTML = list.map((item, idx) => `
         <div class="saved-item">
           <div class="saved-meta">
-            <strong>${esc([item.feeder, item.mode === 'MAINTENANCE' ? item.maintCategory : 'COMPLAINT'].filter(has).join(' - '))}</strong><br>
-            ${esc([item.location, item.date].filter(has).join(' | '))}
+            <strong>${esc([item.feeder, item.mode === 'MAINTENANCE' ? item.maintCategory : 'COMPLAINT'].filter(has).join(' · '))}</strong><br>
+            ${esc([item.location, item.date].filter(has).join(' · '))}
           </div>
           <div class="btn-group">
             <button type="button" class="btn btn-primary btn-sm" onclick="editSavedMaint(${idx})">Edit</button>
             <button type="button" class="btn btn-dark btn-sm" onclick="printSavedMaint(${idx})">Print</button>
-            <button type="button" class="btn btn-danger btn-sm" onclick="deleteSavedMaint(${idx})">Delete</button>
+            <button type="button" class="btn btn-soft-danger btn-sm" onclick="deleteSavedMaint(${idx})">Delete</button>
           </div>
         </div>
       `).join('');
@@ -1959,8 +2693,8 @@
     let currentGrp = 0, printSpan = 'auto';
     try { { const sv = localStorage.getItem('printPer'); printSpan = sv === 'auto' || !sv ? 'auto' : (Number(sv) || 'auto'); } const pm = localStorage.getItem('printMap'); if (pm !== null) setTimeout(() => { el('printMap').checked = pm === '1'; }, 0); } catch (e) {}
     function buildMiniButtons() {
-      el('grpBtns').innerHTML = GRP_COL.map((c, i) => `<button type="button" class="toggle-btn grp-btn" data-g="${i}" onclick="setGrp(${i})" style="flex:0 0 34px; padding:4px 0; border-bottom:4px solid ${c};">${i + 1}</button>`).join('');
-      el('spanBtns').innerHTML = ['auto', 10, 15, 20, 25, 30, 40].map(v => `<button type="button" class="toggle-btn ps-btn" data-v="${v}" onclick="setPrintSpan(this.dataset.v)" style="flex:0 0 ${v === 'auto' ? 46 : 36}px; padding:4px 0; font-size:0.72rem;">${v === 'auto' ? 'Auto' : v}</button>`).join('');
+      el('grpBtns').innerHTML = GRP_COL.map((c, i) => `<button type="button" class="toggle-btn grp-btn" data-g="${i}" onclick="setGrp(${i})" style="flex:0 0 36px; border-bottom:3px solid ${c};">${i + 1}</button>`).join('');
+      el('spanBtns').innerHTML = ['auto', 10, 15, 20, 25, 30, 40].map(v => `<button type="button" class="toggle-btn ps-btn" data-v="${v}" onclick="setPrintSpan(this.dataset.v)" style="flex:0 0 ${v === 'auto' ? 48 : 36}px;">${v === 'auto' ? 'Auto' : v}</button>`).join('');
       setGrp(currentGrp); setPrintSpan(printSpan);
       el('printMap').addEventListener('change', () => { try { localStorage.setItem('printMap', el('printMap').checked ? '1' : '0'); } catch (e) {} });
     }
@@ -2749,18 +3483,18 @@
       const list = await safeGetStorage('wbsedcl_survey_records');
       const container = document.getElementById('savedSurveyList');
       if (!list.length) {
-        container.innerHTML = `<p style="font-size:0.85rem; color:#64748b;">No Records Found......</p>`;
+        container.innerHTML = `<p class="note" style="margin:0;">No saved surveys yet.</p>`;
         return;
       }
       container.innerHTML = list.map((item, idx) => `
         <div class="saved-item">
           <div class="saved-meta">
-            <strong>${esc(item.feeder)} (${esc(item.lineType)})</strong><br>${esc(item.date)}
+            <strong>${esc(item.feeder)} · ${esc(item.lineType)}</strong><br>${esc(item.date)}
           </div>
           <div class="btn-group">
             ${item.data ? `<button type="button" class="btn btn-primary btn-sm" onclick="openSavedSurvey(${idx})">Open / Edit</button>` : ''}
             <button type="button" class="btn btn-dark btn-sm" onclick="printSavedSurvey(${idx})">Print</button>
-            <button type="button" class="btn btn-danger btn-sm" onclick="deleteSavedSurvey(${idx})">Delete</button>
+            <button type="button" class="btn btn-soft-danger btn-sm" onclick="deleteSavedSurvey(${idx})">Delete</button>
           </div>
         </div>
       `).join('');
