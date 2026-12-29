@@ -1306,6 +1306,7 @@
       }
       .print-header h2 { font-size: 18px; margin: 0; }
       .print-header p { font-size: 13px; margin: 2px 0 0; font-weight: bold; }
+      .print-header .ph-line3 { font-size: 12px; margin: 2px 0 0; font-weight: bold; }
       .print-table {
         width: 100%;
         border-collapse: collapse;
@@ -1389,7 +1390,7 @@
           <img src="icons/icon2-192.png?v=2" alt="Bhadrapur SS Logo" />
         </div>
         <div class="brand-text">
-          <h1>WBSEDCL</h1>
+          <h1 id="hdrHeading1">WBSEDCL</h1>
           <p id="hdrSubStation">Bhadrapur 33/11 KV Sub Station</p>
         </div>
       </div>
@@ -1793,8 +1794,16 @@
           </div>
         </div>
         <div class="form-group" style="margin-bottom:10px;">
-          <label for="setSubStationName">Sub Station Name</label>
+          <label for="setHeadingLine1">Heading Line 1 (Print &amp; Share)</label>
+          <input type="text" id="setHeadingLine1" placeholder="e.g. WBSEDCL" />
+        </div>
+        <div class="form-group" style="margin-bottom:10px;">
+          <label for="setSubStationName">Heading Line 2 — Sub Station Name</label>
           <input type="text" id="setSubStationName" placeholder="e.g. Bhadrapur 33/11 KV Sub Station" />
+        </div>
+        <div class="form-group" style="margin-bottom:10px;">
+          <label for="setHeadingLine3">Heading Line 3 — Report Title (Optional)</label>
+          <input type="text" id="setHeadingLine3" placeholder="e.g. Maintenance Report" />
         </div>
         <div class="form-group" style="margin-bottom:10px;">
           <label for="setProfileName">Profile Name</label>
@@ -2779,7 +2788,9 @@
 
     const DEFAULTS = {
       sumExisting: true, sumNew: true,
+      headingLine1: 'WBSEDCL',
       subStationName: 'Bhadrapur 33/11 KV Sub Station',
+      headingLine3: '',
       profileName: 'Rafiqul Shaikh',
       profilePhoto: 'icons/profile.jpg',
       signName: '',
@@ -2823,8 +2834,29 @@
 
     let pendingProfilePhoto = null;
 
+    function effectiveHeading1() {
+      return (settings.headingLine1 || '').trim() || DEFAULTS.headingLine1;
+    }
     function effectiveSubStation() {
       return (settings.subStationName || '').trim() || DEFAULTS.subStationName;
+    }
+    function effectiveHeading3() {
+      return (settings.headingLine3 || '').trim();
+    }
+    function buildPrintHeaderHtml(fallbackLine3 = '') {
+      const l1 = esc(effectiveHeading1());
+      const l2 = esc(effectiveSubStation().toUpperCase());
+      const l3 = effectiveHeading3() || fallbackLine3;
+      return `<div class="print-header"><h2>${l1}</h2><p>${l2}</p>${l3 ? `<div class="ph-line3">${esc(l3)}</div>` : ''}</div>`;
+    }
+    function buildShareHeadingLines(fallbackLine3 = '') {
+      const lines = [
+        `*${effectiveHeading1()}*`,
+        `*${effectiveSubStation().toUpperCase()}*`
+      ];
+      const l3 = effectiveHeading3() || fallbackLine3;
+      if (l3) lines.push(`*${l3}*`);
+      return lines;
     }
     function effectiveSubStationShort() {
       const full = effectiveSubStation();
@@ -2857,23 +2889,26 @@
     function renderAppFooter() {
       const f = document.getElementById('appFooter');
       if (!f) return;
-      const desired = `${reportSignBlock()}  |  WBSEDCL ${effectiveSubStation()}  |  ${_appCredit()}`;
+      const desired = `${reportSignBlock()}  |  ${effectiveHeading1()} ${effectiveSubStation()}  |  ${_appCredit()}`;
       if (f.textContent !== desired) f.textContent = desired;
     }
 
     function applySettings() {
       FOOTER_SIGNATURE = reportSignBlock();
+      const h1 = effectiveHeading1();
       const ssFull = effectiveSubStation();
       const ssShort = effectiveSubStationShort();
-      document.title = `WBSEDCL - ${ssFull}`;
+      document.title = `${h1} - ${ssFull}`;
+      const hdrH1 = document.getElementById('hdrHeading1');
+      if (hdrH1) hdrH1.textContent = h1;
       const hdrSs = document.getElementById('hdrSubStation');
       if (hdrSs) hdrSs.textContent = ssFull;
       const metaSs = document.getElementById('maintSubMeta');
       if (metaSs) metaSs.textContent = ssShort;
       const addrPreview = document.getElementById('gpsCamAddr');
-      if (addrPreview && !resolvedPlace.title) addrPreview.textContent = `WBSEDCL ${ssFull}`;
+      if (addrPreview && !resolvedPlace.title) addrPreview.textContent = `${h1} ${ssFull}`;
       const addrOv = document.getElementById('gcamOverlayAddr');
-      if (addrOv && !resolvedPlace.title) addrOv.textContent = `WBSEDCL ${ssFull}`;
+      if (addrOv && !resolvedPlace.title) addrOv.textContent = `${h1} ${ssFull}`;
       document.getElementById('profileImgHdr').src = effectiveProfilePhoto();
       const cn = document.getElementById('settingsCreditNote');
       if (cn) cn.textContent = _appCredit();
@@ -2962,7 +2997,9 @@
 
     function renderSettingsForm(src) {
       pendingProfilePhoto = null;
+      const h1Name = (src.headingLine1 || '').trim() || DEFAULTS.headingLine1;
       const ssName = (src.subStationName || '').trim() || DEFAULTS.subStationName;
+      const h3Name = (src.headingLine3 || '').trim();
       const pName = (src.profileName || '').trim() || PROFILE.name;
       const pPhoto = (src.profilePhoto || '').trim() || PROFILE.photo;
       const sName = (src.signName || '').trim();
@@ -2970,7 +3007,9 @@
       document.getElementById('setPhotoImg').src = pPhoto;
       document.getElementById('setNameShow').textContent = pName;
       document.getElementById('setDesigShow').textContent = aName || ssName;
+      document.getElementById('setHeadingLine1').value = h1Name;
       document.getElementById('setSubStationName').value = ssName;
+      document.getElementById('setHeadingLine3').value = h3Name;
       document.getElementById('setProfileName').value = pName;
       document.getElementById('setSignName').value = sName;
       document.getElementById('setAgencyName').value = aName;
@@ -3008,7 +3047,9 @@
       if (code === null) return;
       if (code.trim() !== SETTINGS_CODE) { alert("ভুল কোড। কিছুই বদলায়নি।"); return; }
       const next = Object.assign({}, settings);
+      next.headingLine1 = document.getElementById('setHeadingLine1').value.trim() || DEFAULTS.headingLine1;
       next.subStationName = document.getElementById('setSubStationName').value.trim() || DEFAULTS.subStationName;
+      next.headingLine3 = document.getElementById('setHeadingLine3').value.trim();
       next.profileName = document.getElementById('setProfileName').value.trim() || PROFILE.name;
       next.signName = document.getElementById('setSignName').value.trim();
       next.agencyName = document.getElementById('setAgencyName').value.trim();
@@ -3064,7 +3105,7 @@
     function buildTextSummary(d) {
       const L = [];
       const add = (label, x) => { if (has(x)) L.push(`${label}: ${String(x).trim()}`); };
-      L.push(`*WBSEDCL - ${effectiveSubStation().toUpperCase()}*`);
+      buildShareHeadingLines(d.mode && d.mode !== 'MAINTENANCE' ? `${d.mode} REPORT` : '').forEach(line => L.push(line));
       add('Date', d.date); add('Feeder', d.feeder); add('Location', d.location); add('GPS', d.gps);
       if (d.mode === 'MAINTENANCE') {
         add('Category', d.maintCategory);
@@ -3127,10 +3168,7 @@
 
       const shape = document.getElementById('pageShape'); if (shape) shape.textContent = '';
       document.getElementById('printArea').innerHTML = `
-        <div class="print-header">
-          <h2>WBSEDCL</h2>
-          <p>${esc(effectiveSubStation().toUpperCase())}${d.mode && d.mode !== 'MAINTENANCE' ? ' - ' + d.mode + ' REPORT' : ''}</p>
-        </div>
+        ${buildPrintHeaderHtml(d.mode && d.mode !== 'MAINTENANCE' ? `${d.mode} REPORT` : '')}
         <table class="print-table">${rows}</table>
         ${mediaHtml}
         ${buildPrintFooterHtml()}
@@ -4678,8 +4716,7 @@
       const item = list[idx];
       if (!item) return;
       const lines = [
-        `*WBSEDCL - ${effectiveSubStation().toUpperCase()}*`,
-        'Section: LINE SURVEY',
+        ...buildShareHeadingLines('LINE SURVEY'),
         item.feeder ? `Feeder: ${item.feeder}` : '',
         item.lineType ? `Line Type: ${item.lineType}` : '',
         item.date ? `Date: ${item.date}` : '',
@@ -4933,7 +4970,7 @@
       busy();
       if (!complete) alert("ম্যাপ কিছু জায়গায় পুরোপুরি লোড হয়নি। ইন্টারনেট দেখে আবার প্রিন্ট করুন।");
       document.getElementById('printArea').innerHTML = imgs.map(u => `<div class="tile-page"><img src="${u}"></div>`).join('') +
-        (sumHtml ? `<div class="tile-sum"><div class="print-header"><h2>WBSEDCL</h2><p>${esc(effectiveSubStation().toUpperCase())} - LINE SURVEY DRAWING</p></div>${sumHtml}${buildPrintFooterHtml()}</div>` : '');
+        (sumHtml ? `<div class="tile-sum">${buildPrintHeaderHtml('LINE SURVEY DRAWING')}${sumHtml}${buildPrintFooterHtml()}</div>` : '');
       await Promise.all([...document.querySelectorAll('#printArea img')].map(i => i.decode().catch(() => {})));
       const w = P.land ? 297 : 209, h = P.land ? 209 : 296;
       let page = document.getElementById('pageShape');
@@ -4957,10 +4994,7 @@
       const img = customImg || await exportCanvasWhiteBG();
       const sumHtml = summaryHtml(customImg ? customSum : getSummary());
       document.getElementById('printArea').innerHTML = `
-        <div class="print-header">
-          <h2>WBSEDCL</h2>
-          <p>${esc(effectiveSubStation().toUpperCase())} - LINE SURVEY DRAWING</p>
-        </div>
+        ${buildPrintHeaderHtml('LINE SURVEY DRAWING')}
         <div class="print-drawing full"><img src="${img}"></div>
         ${sumHtml}
         ${buildPrintFooterHtml()}
