@@ -2131,6 +2131,7 @@
       const ids = isMaint ? ['tabMaintBtn', 'tabMaintBtnMob'] : ['tabSurveyBtn', 'tabSurveyBtnMob'];
       ids.forEach(id => { const elBtn = document.getElementById(id); if (elBtn) elBtn.classList.add('active'); });
       if (btn) btn.classList.add('active');
+      try { localStorage.setItem('wbsedcl_active_tab', sectionId); } catch (e) {}
       if (sectionId === 'surveySection') {
         setTimeout(() => {
           resizeCanvas();
@@ -2368,7 +2369,18 @@
       g.font = `500 ${Math.round(fs * 0.8)}px sans-serif`;
       const addrLines = wrapCanvasText(g, opts.address || 'WBSEDCL Bhadrapur 33/11 KV Sub Station', textW, 2);
       const linesCount = addrLines.length;
-      const boxH = Math.max(mapSize + innerPad * 2, Math.round(fs * (4.1 + linesCount * 1.05)));
+
+      // Optional high-contrast badge rendered right above the location name
+      const hasBadge = Boolean(opts.topBadge && opts.topBadge.text);
+      const bFs = Math.max(12, Math.round(fs * 0.8));
+      const bPadX = Math.round(bFs * 0.65);
+      const bPadY = Math.round(bFs * 0.28);
+      const bH = Math.ceil(bFs + bPadY * 2);
+      const bGap = Math.round(fs * 0.42);
+      const badgeExtraH = hasBadge ? (bH + bGap) : 0;
+
+      const textBlockH = Math.round(badgeExtraH + fs * (0.9 + 1.15 + linesCount * 1.02 + 1.18 + 0.22));
+      const boxH = Math.max(mapSize + innerPad * 2, textBlockH + innerPad * 2);
       const boxY = H - boxH - pad;
 
       // Dark translucent GPS Map Camera card
@@ -2416,8 +2428,26 @@
       g.strokeStyle = 'rgba(255, 255, 255, 0.32)';
       g.stroke();
 
-      // Right info block
-      let cy = boxY + innerPad + fs * 0.9;
+      // Right info block (vertically centered)
+      let cy = boxY + Math.round((boxH - textBlockH) / 2);
+      if (hasBadge) {
+        g.font = `800 ${bFs}px sans-serif`;
+        const bText = String(opts.topBadge.text).toUpperCase();
+        const bW = Math.min(textW, Math.ceil(g.measureText(bText).width + bPadX * 2));
+        drawRoundRect(g, textX, cy, bW, bH, Math.round(bFs * 0.36));
+        g.fillStyle = opts.topBadge.bg || 'rgba(11, 25, 44, 0.9)';
+        g.fill();
+        g.lineWidth = Math.max(1.2, bFs * 0.08);
+        g.strokeStyle = opts.topBadge.border || 'rgba(255, 255, 255, 0.7)';
+        g.stroke();
+        g.fillStyle = '#ffffff';
+        g.textBaseline = 'middle';
+        g.fillText(bText, textX + bPadX, cy + bH / 2 + 0.5, bW - bPadX * 2);
+        g.textBaseline = 'alphabetic';
+        cy += bH + bGap;
+      }
+
+      cy += fs * 0.9;
       g.textBaseline = 'alphabetic';
       g.fillStyle = '#ffffff';
       g.font = `700 ${fs}px sans-serif`;
@@ -2462,12 +2492,20 @@
         : (captured ? 'GPS: Not Available' : 'Gallery Upload (GPS N/A)');
       const tag = `WBSEDCL Bhadrapur SS · ${gpsCamMode ? (captured ? 'GPS Camera' : 'GPS Camera (Gallery)') : label}`;
 
+      let topBadge = null;
+      if (label === 'BEFORE WORK') {
+        topBadge = { text: 'BEFORE WORK', bg: 'rgba(180, 83, 9, 0.92)', border: 'rgba(253, 230, 138, 0.85)' };
+      } else if (label === 'AFTER / RECTIFIED') {
+        topBadge = { text: 'AFTER / RECTIFIED', bg: 'rgba(21, 128, 61, 0.92)', border: 'rgba(187, 247, 208, 0.85)' };
+      }
+
       drawGpsMapStamp(g, c.width, c.height, {
         title: gps.lat || gpsCamMode ? place.title : 'WBSEDCL Bhadrapur SS',
         address: place.address,
         coords,
         timeStr: nowStr,
-        tag
+        tag,
+        topBadge
       });
       return c.toDataURL('image/jpeg', 0.84);
     }
@@ -2604,6 +2642,7 @@
           `<div class="extra-item"><img src="${src}" alt="${t} ${i + 1}"><button type="button" onclick="removeBA('${t}',${i})">&#10005;</button></div>`).join('');
         document.getElementById(t + 'Count').textContent = arr.length ? ` (${arr.length})` : '';
       }
+      scheduleMaintDraft(true);
     }
     function removeBA(t, i) { (t === 'before' ? beforeImgs : afterImgs).splice(i, 1); renderBA(); }
     // old saved records hold one photo; new ones hold a list
@@ -2620,6 +2659,7 @@
       document.getElementById('extraGrid').innerHTML = extraImages.map((src, i) =>
         `<div class="extra-item"><img src="${src}" alt="GPS Photo ${i + 1}"><button type="button" onclick="removeExtra(${i})">&#10005;</button></div>`).join('');
       document.getElementById('extraCount').textContent = extraImages.length ? ` (${extraImages.length})` : '';
+      scheduleMaintDraft(true);
     }
     function removeExtra(i) { extraImages.splice(i, 1); renderExtra(); }
 
@@ -2801,7 +2841,7 @@
       const L = [];
       const add = (label, x) => { if (has(x)) L.push(`${label}: ${String(x).trim()}`); };
       L.push(`*WBSEDCL - BHADRAPUR 33/11 KV SUB STATION*`);
-      add('Date', d.date); add('Section', d.mode); add('Feeder', d.feeder); add('Location', d.location); add('GPS', d.gps);
+      add('Date', d.date); add('Feeder', d.feeder); add('Location', d.location); add('GPS', d.gps);
       if (d.mode === 'MAINTENANCE') {
         add('Category', d.maintCategory);
         if (d.maintCategory === 'BREAKDOWN') {
@@ -2826,9 +2866,9 @@
       const raw = customData || collectFormData();
       const d = Object.fromEntries(Object.entries(raw).map(([k, x]) => [k, (Array.isArray(x) || (x && typeof x === 'object')) ? x : esc(x)]));
       const row = (th, x) => has(x) ? `<tr><th>${th}</th><td>${String(x).replace(/\n/g, '<br>')}</td></tr>` : '';
-      let rows = row('Date & Time', d.date) + row('Section', d.mode) + row('Feeder Name', d.feeder) + row('Village / Field Location', d.location) + row('GPS Coordinates', d.gps);
+      let rows = row('Date & Time', d.date) + row('Feeder Name', d.feeder) + row('Village / Field Location', d.location) + row('GPS Coordinates', d.gps);
       if (d.mode === 'MAINTENANCE') {
-        rows += row('Maintenance Category', d.maintCategory);
+        rows += row('Category', d.maintCategory);
         if (d.maintCategory === 'BREAKDOWN') {
           rows += row('Breakdown Status', d.bdType) + row('Fault Type', d.bdFaultType) + row('Fault Details', d.bdFaultNote);
         } else if (d.maintCategory === 'POLE BROKEN') {
@@ -2861,7 +2901,7 @@
       document.getElementById('printArea').innerHTML = `
         <div class="print-header">
           <h2>WBSEDCL</h2>
-          <p>BHADRAPUR 33/11 KV SUB STATION - ${d.mode} REPORT</p>
+          <p>BHADRAPUR 33/11 KV SUB STATION${d.mode && d.mode !== 'MAINTENANCE' ? ' - ' + d.mode + ' REPORT' : ''}</p>
         </div>
         <table class="print-table">${rows}</table>
         ${mediaHtml}
@@ -2871,18 +2911,19 @@
       window.print();
     }
 
-    async function shareWhatsApp() {
-      const d = collectFormData();
+    function dataURLtoFile(dataurl, filename) {
+      const arr = dataurl.split(','), mime = arr[0].match(/:(.*?);/)[1];
+      const bstr = atob(arr[1]); let n = bstr.length; const u8arr = new Uint8Array(n);
+      while (n--) u8arr[n] = bstr.charCodeAt(n);
+      return new File([u8arr], filename, { type: mime });
+    }
+
+    async function shareWhatsApp(customData = null) {
+      const d = customData || collectFormData();
       const text = buildTextSummary(d);
       if (navigator.share) {
         try {
           const files = [];
-          const dataURLtoFile = (dataurl, filename) => {
-            const arr = dataurl.split(','), mime = arr[0].match(/:(.*?);/)[1];
-            const bstr = atob(arr[1]); let n = bstr.length; const u8arr = new Uint8Array(n);
-            while(n--) u8arr[n] = bstr.charCodeAt(n);
-            return new File([u8arr], filename, {type: mime});
-          };
           imgList(d, 'before').forEach((im, i) => files.push(dataURLtoFile(im, `before_${i + 1}.jpg`)));
           imgList(d, 'after').forEach((im, i) => files.push(dataURLtoFile(im, `after_${i + 1}.jpg`)));
           (d.extraImgs || []).forEach((im, i) => files.push(dataURLtoFile(im, `photo_${i + 1}.jpg`)));
@@ -2897,6 +2938,11 @@
         }
       }
       window.open(`https://wa.me/?text=${encodeURIComponent(text)}`, '_blank');
+    }
+
+    async function shareSavedMaint(idx) {
+      const list = await safeGetStorage('wbsedcl_maint_records');
+      if (list[idx]) shareWhatsApp(list[idx]);
     }
 
     async function saveMaintenanceRecord() {
@@ -2916,6 +2962,7 @@
         if (!await updateStorage('wbsedcl_maint_records', l => l.unshift(d))) return;
         currentMaintId = d.id; setEditBanner(d);
       }
+      scheduleMaintDraft(true);
       renderSavedMaint();
       alert(overwrite ? "রেকর্ড আপডেট হয়েছে!" : "রেকর্ড সফলভাবে সেভ হয়েছে!");
     }
@@ -2958,11 +3005,13 @@
         document.getElementById('gpsStatusText').textContent = `GPS (সেভ করা): ${m[0]}, ${m[1]}`;
       }
       currentMaintId = d.id; setEditBanner(d);
+      updateGpsCamUI();
+      scheduleMaintDraft(true);
       switchMainTab('maintenanceSection', document.getElementById('tabMaintBtn'));
       window.scrollTo(0, 0);
     }
     function extraImgs_set(arr) { extraImages = Array.isArray(arr) ? arr.slice() : []; renderExtra(); }
-    function cancelMaintEdit() { currentMaintId = null; setEditBanner(null); }
+    function cancelMaintEdit() { currentMaintId = null; setEditBanner(null); scheduleMaintDraft(true); }
 
     async function renderSavedMaint() {
       const list = await safeGetStorage('wbsedcl_maint_records');
@@ -2980,6 +3029,7 @@
           <div class="btn-group">
             <button type="button" class="btn btn-primary btn-sm" onclick="editSavedMaint(${idx})">Edit</button>
             <button type="button" class="btn btn-dark btn-sm" onclick="printSavedMaint(${idx})">Print</button>
+            <button type="button" class="btn btn-success btn-sm" onclick="shareSavedMaint(${idx})">Share</button>
             <button type="button" class="btn btn-soft-danger btn-sm" onclick="deleteSavedMaint(${idx})">Delete</button>
           </div>
         </div>
@@ -2999,6 +3049,150 @@
       renderSavedMaint();
     }
 
+    /* ---- Maintenance Draft Auto-Save (crash-proof localStorage + IndexedDB until Reset) ---- */
+    const MAINT_DRAFT_LS_KEY = 'wbsedcl_maint_draft_text';
+    let maintDraftReady = false, maintDraftTimer = null, lastMaintDraft = '';
+    function maintTextDraftObject() {
+      const v = id => (document.getElementById(id)?.value || '');
+      return {
+        feeder: v('feederName'),
+        location: v('locationName'),
+        maintCategory: v('maintCategory'),
+        bdPrevChk: !!document.getElementById('bdPrevChk')?.checked,
+        bdFaultType: v('bdFaultType'),
+        bdFaultNote: v('bdFaultNote'),
+        poleType: v('poleType'),
+        poleReason: v('poleReason'),
+        poleDesc: v('poleDesc'),
+        othersTitle: v('othersTitle'),
+        generalDesc: v('generalDesc'),
+        rectifiedText: v('rectifiedText'),
+        gps: currentGPS && currentGPS.lat ? { lat: currentGPS.lat, lon: currentGPS.lon, acc: currentGPS.acc ?? null } : null,
+        currentMaintId: currentMaintId || null,
+        savedAt: Date.now()
+      };
+    }
+    function saveMaintTextLocal() {
+      if (!maintDraftReady) return;
+      try { localStorage.setItem(MAINT_DRAFT_LS_KEY, JSON.stringify(maintTextDraftObject())); } catch (e) {}
+    }
+    function maintDraftObject() {
+      const t = maintTextDraftObject();
+      delete t.savedAt;
+      return Object.assign(t, {
+        beforeImgs: beforeImgs.slice(),
+        afterImgs: afterImgs.slice(),
+        extraImgs: extraImages.slice(),
+        drawingImg: attachedDrawingBase64 || '',
+        drawingSummary: attachedSummary || null
+      });
+    }
+    function scheduleMaintDraft(immediate = false) {
+      if (!maintDraftReady) return;
+      saveMaintTextLocal();
+      clearTimeout(maintDraftTimer);
+      if (immediate) saveMaintDraft();
+      else maintDraftTimer = setTimeout(saveMaintDraft, 150);
+    }
+    async function saveMaintDraft() {
+      if (!maintDraftReady) return;
+      saveMaintTextLocal();
+      try {
+        const d = maintDraftObject();
+        const str = JSON.stringify(d);
+        if (str === lastMaintDraft) return;
+        lastMaintDraft = str;
+        const db = await openDB();
+        const payload = Object.assign({}, d, { savedAt: Date.now() });
+        await new Promise((ok, no) => {
+          const tx = db.transaction('kv', 'readwrite');
+          tx.objectStore('kv').put(payload, 'wbsedcl_maint_draft');
+          tx.oncomplete = ok; tx.onerror = tx.onabort = no;
+        });
+      } catch (e) {}
+    }
+    async function clearMaintDraft() {
+      lastMaintDraft = '';
+      try { localStorage.removeItem(MAINT_DRAFT_LS_KEY); } catch (e) {}
+      try {
+        const db = await openDB();
+        await new Promise((ok, no) => {
+          const tx = db.transaction('kv', 'readwrite');
+          tx.objectStore('kv').delete('wbsedcl_maint_draft');
+          tx.oncomplete = ok; tx.onerror = tx.onabort = no;
+        });
+      } catch (e) {}
+    }
+    async function restoreMaintDraft() {
+      try {
+        const idbDraft = await safeGetStorage('wbsedcl_maint_draft');
+        let lsDraft = null;
+        try {
+          const raw = localStorage.getItem(MAINT_DRAFT_LS_KEY);
+          if (raw) lsDraft = JSON.parse(raw);
+        } catch (e) {}
+
+        let d = (idbDraft && !Array.isArray(idbDraft) && typeof idbDraft === 'object') ? Object.assign({}, idbDraft) : null;
+        if (lsDraft && typeof lsDraft === 'object') {
+          if (!d) d = Object.assign({}, lsDraft);
+          else if ((lsDraft.savedAt || 0) >= (d.savedAt || 0)) {
+            ['feeder', 'location', 'maintCategory', 'bdPrevChk', 'bdFaultType', 'bdFaultNote',
+             'poleType', 'poleReason', 'poleDesc', 'othersTitle', 'generalDesc', 'rectifiedText',
+             'gps', 'currentMaintId'].forEach(k => { if (k in lsDraft) d[k] = lsDraft[k]; });
+          }
+        }
+        if (d) {
+          const set = (id, x) => { const node = document.getElementById(id); if (node) node.value = x || ''; };
+          if (d.feeder) setSel('feederName', d.feeder);
+          set('locationName', d.location);
+          if (d.maintCategory) setSel('maintCategory', d.maintCategory);
+          else document.getElementById('maintCategory').value = '';
+          updateMaintCategoryUI();
+          document.getElementById('bdPrevChk').checked = !!d.bdPrevChk;
+          if (d.bdFaultType) setSel('bdFaultType', d.bdFaultType);
+          set('bdFaultNote', d.bdFaultNote);
+          set('poleType', d.poleType);
+          set('poleReason', d.poleReason);
+          set('poleDesc', d.poleDesc);
+          set('othersTitle', d.othersTitle);
+          set('generalDesc', d.generalDesc);
+          set('rectifiedText', d.rectifiedText);
+          beforeImgs = Array.isArray(d.beforeImgs) ? d.beforeImgs.slice() : [];
+          afterImgs = Array.isArray(d.afterImgs) ? d.afterImgs.slice() : [];
+          extraImages = Array.isArray(d.extraImgs) ? d.extraImgs.slice() : [];
+          if (d.drawingImg) {
+            attachedDrawingBase64 = d.drawingImg;
+            attachedSummary = d.drawingSummary || null;
+            const prev = document.getElementById('attachedDrawingPreview');
+            prev.src = d.drawingImg; prev.style.display = 'block';
+            document.getElementById('removeDrawBtn').classList.remove('hidden');
+          }
+          if (d.gps && d.gps.lat && d.gps.lon) {
+            currentGPS = { lat: d.gps.lat, lon: d.gps.lon, acc: d.gps.acc ?? null };
+            document.getElementById('gpsStatusText').textContent = `GPS (Saved): Lat ${d.gps.lat}, Lon ${d.gps.lon}`;
+            resolveLocationName(d.gps.lat, d.gps.lon);
+          }
+          if (d.currentMaintId) {
+            const all = await safeGetStorage('wbsedcl_maint_records');
+            const match = all.find(r => r.id === d.currentMaintId);
+            if (match) { currentMaintId = match.id; setEditBanner(match); }
+          }
+          // Render without re-triggering save during restore
+          for (const [t, arr] of [['before', beforeImgs], ['after', afterImgs]]) {
+            document.getElementById(t + 'Grid').innerHTML = arr.map((src, i) =>
+              `<div class="extra-item"><img src="${src}" alt="${t} ${i + 1}"><button type="button" onclick="removeBA('${t}',${i})">&#10005;</button></div>`).join('');
+            document.getElementById(t + 'Count').textContent = arr.length ? ` (${arr.length})` : '';
+          }
+          document.getElementById('extraGrid').innerHTML = extraImages.map((src, i) =>
+            `<div class="extra-item"><img src="${src}" alt="GPS Photo ${i + 1}"><button type="button" onclick="removeExtra(${i})">&#10005;</button></div>`).join('');
+          document.getElementById('extraCount').textContent = extraImages.length ? ` (${extraImages.length})` : '';
+          updateGpsCamUI();
+          lastMaintDraft = JSON.stringify(maintDraftObject());
+        }
+      } catch (e) {}
+      maintDraftReady = true;
+    }
+
     function resetMaintForm() {
       if (!confirm("ফর্ম খালি করবেন?")) return;
       document.getElementById('locationName').value = "";
@@ -3010,11 +3204,16 @@
       document.getElementById('othersTitle').value = "";
       document.getElementById('generalDesc').value = "";
       document.getElementById('rectifiedText').value = "";
-      beforeImgs = []; afterImgs = []; renderBA();
-      extraImages = []; renderExtra();
+      beforeImgs = []; afterImgs = [];
+      extraImages = [];
+      maintDraftReady = false;
+      renderBA();
+      renderExtra();
       cancelMaintEdit();
       clearAttachedDrawing();
       updateGpsCamUI();
+      clearMaintDraft();
+      maintDraftReady = true;
     }
 
     function openSurveyToAttach() {
@@ -3026,6 +3225,7 @@
       attachedSummary = null;
       document.getElementById('attachedDrawingPreview').style.display = 'none';
       document.getElementById('removeDrawBtn').classList.add('hidden');
+      scheduleMaintDraft(true);
     }
 
     /* =========================================================================
@@ -3969,6 +4169,7 @@
       prev.src = attachedDrawingBase64;
       prev.style.display = 'block';
       document.getElementById('removeDrawBtn').classList.remove('hidden');
+      scheduleMaintDraft(true);
       alert("ড্রয়িং Maintenance রিপোর্টে অ্যাটাচ হয়েছে!");
       switchMainTab('maintenanceSection', document.getElementById('tabMaintBtn'));
     }
@@ -3999,18 +4200,28 @@
         view: c ? { lat: c.lat, lng: c.lng, zoom: leafletMap.getZoom() } : null, recordId: currentRecordId
       };
     }
+    const SURVEY_DRAFT_LS_KEY = 'wbsedcl_survey_draft_sync';
+    function saveSurveyLocal(dObj) {
+      if (!draftReady) return;
+      try {
+        const d = dObj || draftObject();
+        localStorage.setItem(SURVEY_DRAFT_LS_KEY, JSON.stringify(Object.assign({}, d, { savedAt: Date.now() })));
+      } catch (e) {}
+    }
     function scheduleDraft() {
       if (!draftReady) return;
+      saveSurveyLocal();
       clearTimeout(draftTimer);
-      draftTimer = setTimeout(saveDraft, 800);
+      draftTimer = setTimeout(saveDraft, 150);
     }
     async function saveDraft() {
       if (!draftReady) return;
       try {
         const d = draftObject(), str = JSON.stringify(d);
+        saveSurveyLocal(d);
         if (str === lastDraft) return;
         lastDraft = str;
-        await putStorage('wbsedcl_survey_draft', d);
+        await putStorage('wbsedcl_survey_draft', Object.assign({}, d, { savedAt: Date.now() }));
       } catch (e) {}
     }
     function updateEditTag() {
@@ -4044,8 +4255,17 @@
     }
     async function restoreDraft() {
       try {
-        const d = await safeGetStorage('wbsedcl_survey_draft');
-        if (d && !Array.isArray(d) && d.items && d.items.length) applySurveyData(d, false);
+        const idbDraft = await safeGetStorage('wbsedcl_survey_draft');
+        let lsDraft = null;
+        try {
+          const raw = localStorage.getItem(SURVEY_DRAFT_LS_KEY);
+          if (raw) lsDraft = JSON.parse(raw);
+        } catch (e) {}
+        let d = (idbDraft && !Array.isArray(idbDraft)) ? idbDraft : null;
+        if (lsDraft && !Array.isArray(lsDraft)) {
+          if (!d || (lsDraft.savedAt || 0) >= (d.savedAt || 0)) d = lsDraft;
+        }
+        if (d && ((d.items && d.items.length) || d.feeder || d.sumText)) applySurveyData(d, false);
       } catch (e) {}
       draftReady = true;
     }
@@ -4077,6 +4297,34 @@
       alert(usedId === newId ? "সার্ভে ড্রয়িং সেভ হয়েছে!" : "সেভ করা ড্রয়িং আপডেট হয়েছে!");
     }
 
+    async function shareSavedSurvey(idx) {
+      const list = await safeGetStorage('wbsedcl_survey_records');
+      const item = list[idx];
+      if (!item) return;
+      const lines = [
+        '*WBSEDCL - BHADRAPUR 33/11 KV SUB STATION*',
+        'Section: LINE SURVEY',
+        item.feeder ? `Feeder: ${item.feeder}` : '',
+        item.lineType ? `Line Type: ${item.lineType}` : '',
+        item.date ? `Date: ${item.date}` : '',
+        item.summary && item.summary.text ? `Remarks: ${item.summary.text}` : '',
+        `--- ${FOOTER_SIGNATURE} ---`
+      ].filter(Boolean);
+      const text = lines.join('\n');
+      if (navigator.share && item.img) {
+        try {
+          const files = [dataURLtoFile(item.img, 'survey_drawing.jpg')];
+          if (navigator.canShare && navigator.canShare({ files })) {
+            await navigator.share({ title: 'WBSEDCL Survey Drawing', text, files });
+            return;
+          }
+        } catch (err) {
+          console.log('Survey file share fallback to text:', err);
+        }
+      }
+      window.open(`https://wa.me/?text=${encodeURIComponent(text)}`, '_blank');
+    }
+
     async function renderSavedSurveys() {
       const list = await safeGetStorage('wbsedcl_survey_records');
       const container = document.getElementById('savedSurveyList');
@@ -4092,6 +4340,7 @@
           <div class="btn-group">
             ${item.data ? `<button type="button" class="btn btn-primary btn-sm" onclick="openSavedSurvey(${idx})">Open / Edit</button>` : ''}
             <button type="button" class="btn btn-dark btn-sm" onclick="printSavedSurvey(${idx})">Print</button>
+            <button type="button" class="btn btn-success btn-sm" onclick="shareSavedSurvey(${idx})">Share</button>
             <button type="button" class="btn btn-soft-danger btn-sm" onclick="deleteSavedSurvey(${idx})">Delete</button>
           </div>
         </div>
@@ -4376,13 +4625,29 @@
       renderSavedSurveys();
       buildMiniButtons();
       el('appFooter').textContent = FOOTER_SIGNATURE + '  |  WBSEDCL Bhadrapur 33/11 KV Sub-Station';
+      await restoreMaintDraft();
+      ['locationName', 'bdFaultNote', 'poleType', 'poleReason', 'poleDesc', 'othersTitle', 'generalDesc', 'rectifiedText'].forEach(id => {
+        const node = el(id); if (node) node.addEventListener('input', () => scheduleMaintDraft(false));
+      });
+      ['feederName', 'maintCategory', 'bdPrevChk', 'bdFaultType'].forEach(id => {
+        const node = el(id); if (node) node.addEventListener('change', () => scheduleMaintDraft(true));
+      });
       await restoreDraft();
       ['surveyFeeder', 'sumText'].forEach(id => el(id).addEventListener('input', scheduleDraft));
       ['surveyLineType', 'surveyMode', 'sumExisting', 'sumNew'].forEach(id => el(id).addEventListener('change', scheduleDraft));
+      try {
+        const lastTab = localStorage.getItem('wbsedcl_active_tab');
+        if (lastTab === 'surveySection') switchMainTab('surveySection', el('tabSurveyBtn'));
+      } catch (e) {}
+      if (navigator.storage && navigator.storage.persist) navigator.storage.persist().catch(() => {});
       autoCompass();
     });
-    window.addEventListener('pagehide', () => { saveDraft(); });
-    document.addEventListener('visibilitychange', () => { if (document.hidden) saveDraft(); });
+    const flushAllDrafts = () => { saveMaintTextLocal(); saveMaintDraft(); saveSurveyLocal(); saveDraft(); };
+    window.addEventListener('pagehide', flushAllDrafts);
+    window.addEventListener('beforeunload', flushAllDrafts);
+    window.addEventListener('freeze', flushAllDrafts);
+    window.addEventListener('blur', flushAllDrafts);
+    document.addEventListener('visibilitychange', () => { if (document.hidden) flushAllDrafts(); });
     window.addEventListener('resize', resizeCanvas);
     if ('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js');
   </script>

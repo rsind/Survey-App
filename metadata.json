@@ -1,4 +1,8 @@
 {
   "name": "WBSEDCL - Bhadrapur 33/11 KV Sub Station",
-  "description": "Field maintenance reporting and 11KV/33KV/LT line survey drawing app for WBSEDCL Bhadrapur 33/11 KV Sub Station."
+  "description": "Field maintenance reporting and 11KV/33KV/LT line survey drawing app for WBSEDCL Bhadrapur 33/11 KV Sub Station.",
+  "requestFramePermissions": [],
+  "majorCapabilities": [
+    "MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"
+  ]
 }
