@@ -21,7 +21,13 @@ app.use((req, res, next) => {
   if (BLOCKED_FILES.has(req.path) || req.path.endsWith('.zip')) {
     return res.status(404).end();
   }
-  if (req.path === '/sw.js') {
+  if (
+    req.path === '/sw.js' ||
+    req.path === '/manifest.webmanifest' ||
+    req.path === '/favicon.ico' ||
+    req.path.startsWith('/icons/') ||
+    req.path.startsWith('/logo/')
+  ) {
     res.setHeader('Cache-Control', 'no-cache');
   }
   next();

@@ -1,5 +1,5 @@
-const CACHE = 'bhadrapur-v36';
-const FILES = ['./', 'index.html', 'manifest.webmanifest', 'vendor/leaflet.js', 'vendor/leaflet.css', 'icons/icon2-192.png', 'icons/icon2-512.png', 'icons/profile.jpg'];
+const CACHE = 'bhadrapur-v42';
+const FILES = ['./', 'index.html', 'manifest.webmanifest', 'vendor/leaflet.js', 'vendor/leaflet.css', 'icons/icon2-192.png', 'icons/icon2-512.png', 'icons/icon-maskable-192.png', 'icons/icon-maskable-512.png', 'logo/Bhadrapur-SS-logo-512.png', 'logo/logo.svg', 'icons/profile.jpg'];
 
 self.addEventListener('install', e => {
   e.waitUntil(caches.open(CACHE).then(c => c.addAll(FILES)).then(() => self.skipWaiting()));
